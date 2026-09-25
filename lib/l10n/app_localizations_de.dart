@@ -603,4 +603,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get carincome => 'Fahrzeugeinnahmen';
+
+  @override
+  String get releasenotes => 'Versionshinweise';
 }

@@ -8,7 +8,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'dart:math' as math;
 import 'l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'statistics_avgcard.dart';
+import 'statistics_avgcardform.dart';
 
 
 class StatisticsScreen extends StatefulWidget {

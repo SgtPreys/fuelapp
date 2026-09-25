@@ -602,4 +602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get carincome => 'Car Income';
+
+  @override
+  String get releasenotes => 'Release Notes';
 }

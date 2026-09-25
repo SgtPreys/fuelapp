@@ -13,6 +13,7 @@ import 'l10n/app_localizations.dart';
 import 'providers/language_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'changelog_screen.dart';
 
 
 
@@ -506,7 +507,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('App Version'), // You can replace this with your localized string
-            trailing: Text(_version.isEmpty ? 'Loading...' : 'v$_version+$_buildNumber'),
+            trailing: const Icon(Icons.chevron_right), // Shows the user it's clickable
+            subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version+$_buildNumber'),
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ChangelogScreen()),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.email),

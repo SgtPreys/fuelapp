@@ -1255,6 +1255,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Car Income'**
   String get carincome;
+
+  /// No description provided for @releasenotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Notes'**
+  String get releasenotes;
 }
 
 class _AppLocalizationsDelegate
