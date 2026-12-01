@@ -77,18 +77,20 @@ Future<File> exportDatabaseToJson() async {
 }
 
 // 1. Export as JSON Function
-  Future<void> _exportAsJson() async {
+  Future<void> _exportAsJson(BuildContext context) async {
     try {
       final db = await DatabaseHelper.instance.database;
       
       // Fetch data from tables (adjust table names as needed)
       final List<Map<String, dynamic>> cars = await db.query('cars');
+      final List<Map<String, dynamic>> companies = await db.query('companies');
       final List<Map<String, dynamic>> stations = await db.query('stations');
       final List<Map<String, dynamic>> fuelStops = await db.query('fuel_stops');
       final List<Map<String, dynamic>> maintenanceStops = await db.query('maintenance_stops');
 
       final Map<String, dynamic> exportData = {
         'cars': cars,
+        'companies': companies,
         'stations': stations,
         'fuel_stops': fuelStops,
         'maintenance_stops': maintenanceStops,
@@ -106,9 +108,11 @@ Future<File> exportDatabaseToJson() async {
         subject: 'Fuel App JSON Backup',
       );
     } catch (e) {
-      ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-        SnackBar(content: Text('Error exporting JSON: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error exporting JSON: $e')),
+        );
+      }
     }
   }
 
@@ -119,7 +123,7 @@ Future<File> exportDatabaseToJson() async {
       final List<Map<String, dynamic>> fuelStops = await db.query('fuel_stops');
 
       if (fuelStops.isEmpty) {
-        ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No fuel stop data available to export!')),
         );
         return;
@@ -155,9 +159,11 @@ Future<File> exportDatabaseToJson() async {
         subject: 'Fuel App CSV Export',
       );
     } catch (e) {
-      ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-        SnackBar(content: Text('Error exporting CSV: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error exporting CSV: $e')),
+        );
+      }
     }
   }
 
@@ -193,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return Padding(
           padding: const EdgeInsets.all(20.0),
           child: Column(
@@ -209,8 +215,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: const Text('Export as JSON (Full Backup)'),
                 subtitle: const Text('Includes all cars, stations, and logs'),
                 onTap: () {
-                  Navigator.pop(context); // Close sheet
-                  _exportAsJson();
+                  Navigator.pop(sheetContext); // Close sheet
+                  _exportAsJson(context);
                 },
               ),
               const Divider(),
@@ -219,7 +225,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: const Text('Export Fuel Stops as CSV'),
                 subtitle: const Text('Readable in Excel or Google Sheets'),
                 onTap: () {
-                  Navigator.pop(context); // Close sheet
+                  Navigator.pop(sheetContext); // Close sheet
                   _exportAsCsv(context);
                 },
               ),
@@ -293,7 +299,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () async {
                           bool success = await DatabaseHelper.instance.importDatabaseFromJson();
                           HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
-                          await DatabaseHelper.instance.importDatabaseFromJson();
+                          
                           if (mounted) {
                             if (success) {
                               // ignore: use_build_context_synchronously

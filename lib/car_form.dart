@@ -182,6 +182,7 @@ class _CarFormState extends State<CarForm> {
     _boughtPriceController.dispose();
     _soldDateController.dispose();
     _soldPriceController.dispose();
+    _additionalInfoController.dispose();
     super.dispose();
   }
 
@@ -500,7 +501,7 @@ class _CarFormState extends State<CarForm> {
                       pickedTime.minute,
                     );
                     setState(() { 
-                      _boughtDateController.text = DateFormat('yyyy-MM-dd HH:mm').format(combinedDateTime); 
+                      _soldDateController.text = DateFormat('yyyy-MM-dd HH:mm').format(combinedDateTime); 
                     });
                   }
                 }

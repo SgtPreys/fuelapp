@@ -15,6 +15,11 @@ class AppVersionInfo {
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
   AppVersionInfo(
+    version: '1.0.1+18',
+    title: 'Started Using Antigravity',
+    description: '• Fixed bug in the car_form.dart where the soldDate was not being saved correctly. \n• Fixed bug in the settings_screen.dart where the export functions could crash when error handling.',
+  ),
+  AppVersionInfo(
     version: '1.0.1+17',
     title: 'Added Version History & Changelog Screen',
     description: '• Added a new changelog screen to display version history and release notes.\n• Implemented a new card layout for displaying changelog entries.',
