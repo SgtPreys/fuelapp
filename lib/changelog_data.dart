@@ -15,6 +15,11 @@ class AppVersionInfo {
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
   AppVersionInfo(
+    version: '1.0.1+19',
+    title: 'Added Visibility Field for Stations and Companies',
+    description: '• Fixed a bug in the fuel_form.dart and maintenance_form.dart where the visibility was handled in the frontend.',
+  ),
+  AppVersionInfo(
     version: '1.0.1+18',
     title: 'Started Using Antigravity',
     description: '• Fixed bug in the car_form.dart where the soldDate was not being saved correctly. \n• Fixed bug in the settings_screen.dart where the export functions could crash when error handling.',

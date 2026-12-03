@@ -257,21 +257,29 @@ class _FuelFormState extends State<FuelForm> {
     final allCars = await DatabaseHelper.instance.getAllCars();
     //final stations = await DatabaseHelper.instance.getAllStations();
     
-    final db = await DatabaseHelper.instance.database;
-    String whereClause = "";
-    if (!_showAllStations) {
-      // If we have a station currently selected (like when editing), 
-      // we MUST include it in the list so the dropdown doesn't crash!
-      if (_selectedStationId != null) {
-        whereClause = "WHERE isVisible = 1 OR id = $_selectedStationId";
-      } else {
-        // Standard behavior for a brand new form
-        whereClause = "WHERE isVisible = 1";
-      }
-    }
-    _stations = await DatabaseHelper.instance.database.then(
-      (db) => db.rawQuery('SELECT * FROM stations $whereClause')
+    final int? currentStationId =
+    _selectedStationId ?? widget.existingFuelStop?.stationId;
+
+    final loadedStations = await DatabaseHelper.instance.getStations(
+      onlyVisible: !_showAllStations,
+      includeStationId: currentStationId,
     );
+
+    // final db = await DatabaseHelper.instance.database;
+    // String whereClause = "";
+    // if (!_showAllStations) {
+    //   // If we have a station currently selected (like when editing), 
+    //   // we MUST include it in the list so the dropdown doesn't crash!
+    //   if (_selectedStationId != null) {
+    //     whereClause = "WHERE isVisible = 1 OR id = $_selectedStationId";
+    //   } else {
+    //     // Standard behavior for a brand new form
+    //     whereClause = "WHERE isVisible = 1";
+    //   }
+    // }
+    // _stations = await DatabaseHelper.instance.database.then(
+    //   (db) => db.rawQuery('SELECT * FROM stations $whereClause')
+    // );
 
     setState(() {
       // --- NEW: Safely filter the car list ---
@@ -281,7 +289,7 @@ class _FuelFormState extends State<FuelForm> {
         return isActive || isAlreadySelected;
       }).toList();
 
-      _stations = _stations;
+      _stations = loadedStations;
       _isLoading = false;
 
       // If we are editing, pre-fill all the data

@@ -743,5 +743,48 @@ class DatabaseHelper {
       ORDER BY year DESC
     ''');
   }
+  Future<List<Map<String, dynamic>>> getStations({
+    bool onlyVisible = false,
+    int? includeStationId,
+  }) async {
+    final db = await instance.database;
+    if (!onlyVisible) {
+      return db.query('stations');
+    }
+    if (includeStationId != null) {
+      return db.query(
+        'stations',
+        where: 'isVisible = ? OR id = ?',
+        whereArgs: [1, includeStationId],
+      );
+    }
+    return db.query(
+      'stations',
+      where: 'isVisible = ?',
+      whereArgs: [1],
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getCompanies({
+    bool onlyVisible = false,
+    int? includeCompanyId,
+  }) async {
+    final db = await instance.database;
+    if (!onlyVisible) {
+      return db.query('companies');
+    }
+    if (includeCompanyId != null) {
+      return db.query(
+        'companies',
+        where: 'isVisible = ? OR id = ?',
+        whereArgs: [1, includeCompanyId],
+      );
+    }
+    return db.query(
+      'companies',
+      where: 'isVisible = ?',
+      whereArgs: [1],
+    );
+  }
   
 }

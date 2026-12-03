@@ -273,21 +273,30 @@ class _MaintenanceFormState extends State<MaintenanceForm> {
   Future<void> _loadDropdownData() async {
     final allCars = await DatabaseHelper.instance.getAllCars();
     //final companies = await DatabaseHelper.instance.getAllCompanies();
-    final db = await DatabaseHelper.instance.database;
-    String whereClause = "";
-    if (!_showAllCompanies) {
-      // If we have a company currently selected (like when editing), 
-      // we MUST include it in the list so the dropdown doesn't crash!
-      if (_selectedCompanyId != null) {
-        whereClause = "WHERE isVisible = 1 OR id = $_selectedCompanyId";
-      } else {
-        // Standard behavior for a brand new form
-        whereClause = "WHERE isVisible = 1";
-      }
-    }
-    _companies = await DatabaseHelper.instance.database.then(
-      (db) => db.rawQuery('SELECT * FROM companies $whereClause')
+
+    final int? currentCompany_id =
+      _selectedCompanyId ?? widget.existingMaintenanceStop?.companyId;
+
+    final loadedCompanies = await DatabaseHelper.instance.getCompanies(
+      onlyVisible: !_showAllCompanies,
+      includeCompanyId: currentCompany_id,
     );
+
+    // final db = await DatabaseHelper.instance.database;
+    // String whereClause = "";
+    // if (!_showAllCompanies) {
+    //   // If we have a company currently selected (like when editing), 
+    //   // we MUST include it in the list so the dropdown doesn't crash!
+    //   if (_selectedCompanyId != null) {
+    //     whereClause = "WHERE isVisible = 1 OR id = $_selectedCompanyId";
+    //   } else {
+    //     // Standard behavior for a brand new form
+    //     whereClause = "WHERE isVisible = 1";
+    //   }
+    // }
+    // _companies = await DatabaseHelper.instance.database.then(
+    //   (db) => db.rawQuery('SELECT * FROM companies $whereClause')
+    // );
 
     setState(() {
       // --- NEW: Safely filter the car list ---
@@ -297,7 +306,7 @@ class _MaintenanceFormState extends State<MaintenanceForm> {
         return isActive || isAlreadySelected;
       }).toList();
 
-      _companies = _companies;
+      _companies = loadedCompanies;
       _isLoading = false;
 
       if (widget.existingMaintenanceStop != null) {

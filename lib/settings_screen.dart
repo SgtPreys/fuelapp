@@ -14,6 +14,7 @@ import 'providers/language_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'changelog_screen.dart';
+import 'models/fuel_stop.dart';
 
 
 
@@ -123,9 +124,11 @@ Future<File> exportDatabaseToJson() async {
       final List<Map<String, dynamic>> fuelStops = await db.query('fuel_stops');
 
       if (fuelStops.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No fuel stop data available to export!')),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No fuel stop data available to export!')),
+          );
+        }
         return;
       }
 
@@ -135,16 +138,18 @@ Future<File> exportDatabaseToJson() async {
 
       // CSV Rows
       for (var stop in fuelStops) {
+        final fuelStop = FuelStop.fromMap(stop);
+        final safeInfo = (fuelStop.additionalInfo ?? '').replaceAll('"', '""');
         csvBuffer.writeln(
-          '${stop['id']},'
-          '${stop['carId']},'
-          '${stop['stationId'] ?? ''},'
-          '"${stop['date']}",'
-          '${stop['distance']},'
-          '${stop['liters']},'
-          '${stop['pricePerLiter']},'
-          '${stop['totalPrice']},'
-          '"${stop['additionalInfo'] ?? ''}"'
+          '${fuelStop.id ?? ''},'
+          '${fuelStop.carId},'
+          '${fuelStop.stationId ?? ''},'
+          '"${fuelStop.date}",'
+          '${fuelStop.distance ?? ''},'
+          '${fuelStop.liters ?? ''},'
+          '${fuelStop.pricePerLiter?.toStringAsFixed(3) ?? ''},'
+          '${fuelStop.totalPrice ?? ''},'
+          '"$safeInfo"'
         );
       }
 
