@@ -425,7 +425,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
-  String get importcomplete => 'Import abgeschlossen! Wird neu geladen...';
+  String get importcomplete => 'Import abgeschlossen!';
 
   @override
   String get importincomplete =>
@@ -606,4 +606,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get releasenotes => 'Versionshinweise';
+
+  @override
+  String get exportingdatabase => 'Datenbank wird exportiert...';
+
+  @override
+  String get importingdatabase => 'Datenbank wird importiert...';
+
+  @override
+  String get exportcomplete => 'Export abgeschlossen!';
+
+  @override
+  String get exportfailed => 'Export fehlgeschlagen!';
+
+  @override
+  String get importfailed => 'Import fehlgeschlagen!';
 }

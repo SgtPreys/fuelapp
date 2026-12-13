@@ -214,5 +214,13 @@
   "priceperliter": "Preis pro Liter",
   "carspend": "Fahrzeugausgaben",
   "carincome": "Fahrzeugeinnahmen",
-  "releasenotes": "Versionshinweise"
+  "releasenotes": "Versionshinweise",
+
+  "exportingdatabase": "Datenbank wird exportiert...",
+  "importingdatabase": "Datenbank wird importiert...",
+  "exportcomplete": "Export abgeschlossen!",
+  "importcomplete": "Import abgeschlossen!",
+  "exportfailed": "Export fehlgeschlagen!",
+  "importfailed": "Import fehlgeschlagen!"
+
 }

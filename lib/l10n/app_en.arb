@@ -230,7 +230,14 @@
   "priceperliter": "Price per Liter",
   "carspend": "Car Spend",
   "carincome": "Car Income",
-  "releasenotes": "Release Notes"
+  "releasenotes": "Release Notes",
+  
+  "exportingdatabase": "Exporting Database...",
+  "importingdatabase": "Importing Database...",
+  "exportcomplete": "Export complete!",
+  "importcomplete": "Import complete!",
+  "exportfailed": "Export failed!",
+  "importfailed": "Import failed!"
 
 
 

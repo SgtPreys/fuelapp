@@ -15,6 +15,11 @@ class AppVersionInfo {
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
   AppVersionInfo(
+    version: '1.0.1+20',
+    title: 'Added Export/Import Functionality',
+    description: '• Added the ability to export and import the database in JSON format.\n• Implemented error handling for export and import operations.',
+  ),
+  AppVersionInfo(
     version: '1.0.1+19',
     title: 'Added Visibility Field for Stations and Companies',
     description: '• Fixed a bug in the fuel_form.dart and maintenance_form.dart where the visibility was handled in the frontend.',

@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @importcomplete.
   ///
   /// In en, this message translates to:
-  /// **'Import complete! Refreshing...'**
+  /// **'Import complete!'**
   String get importcomplete;
 
   /// No description provided for @importincomplete.
@@ -1261,6 +1261,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release Notes'**
   String get releasenotes;
+
+  /// No description provided for @exportingdatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting Database...'**
+  String get exportingdatabase;
+
+  /// No description provided for @importingdatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing Database...'**
+  String get importingdatabase;
+
+  /// No description provided for @exportcomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Export complete!'**
+  String get exportcomplete;
+
+  /// No description provided for @exportfailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed!'**
+  String get exportfailed;
+
+  /// No description provided for @importfailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed!'**
+  String get importfailed;
 }
 
 class _AppLocalizationsDelegate

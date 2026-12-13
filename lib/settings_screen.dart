@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fuelapp/database/database_helper.dart';
-import 'package:path/path.dart';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
@@ -15,6 +15,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'changelog_screen.dart';
 import 'models/fuel_stop.dart';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 
 
 
@@ -43,46 +45,13 @@ void _sendFeedback() async {
   }
 }
 
-Future<File> exportDatabaseToJson() async {
-  final db = await DatabaseHelper.instance.database;
 
-  // 1. Fetch all data from your tables
-  final List<Map<String, dynamic>> cars = await db.query('cars');
-  final List<Map<String, dynamic>> fuelStops = await db.query('fuel_stops');
-  final List<Map<String, dynamic>> maintenanceStops = await db.query('maintenance_stops');
-  final List<Map<String, dynamic>> stations = await db.query('stations');
-  final List<Map<String, dynamic>> companies = await db.query('companies');
-
-  // 2. Structure the data as a Map
-  final Map<String, dynamic> dataToExport = {
-    'cars': cars,
-    'fuel_stops': fuelStops,
-    'maintenance_stops': maintenanceStops,
-    'stations': stations,
-    'companies': companies,
-    'exported_at': DateTime.now().toIso8601String(),
-  };
-
-  // 3. Convert to JSON string
-  final String jsonString = jsonEncode(dataToExport);
-
-  // 4. Save to a local file
-  try {
-    final directory = Directory('/storage/emulated/0/Download');
-    final file = File('${directory.path}/fuel_backup.json');
-    return await file.writeAsString(jsonString);
-  } catch (e) {
-    print("Error saving backup: $e");
-    rethrow;
-  }
-}
 
 // 1. Export as JSON Function
-  Future<void> _exportAsJson(BuildContext context) async {
+  Future<bool?> _exportAsJson() async {
     try {
       final db = await DatabaseHelper.instance.database;
-      
-      // Fetch data from tables (adjust table names as needed)
+
       final List<Map<String, dynamic>> cars = await db.query('cars');
       final List<Map<String, dynamic>> companies = await db.query('companies');
       final List<Map<String, dynamic>> stations = await db.query('stations');
@@ -90,6 +59,8 @@ Future<File> exportDatabaseToJson() async {
       final List<Map<String, dynamic>> maintenanceStops = await db.query('maintenance_stops');
 
       final Map<String, dynamic> exportData = {
+        'schema_version': 1,
+        'exported_at': DateTime.now().toIso8601String(),
         'cars': cars,
         'companies': companies,
         'stations': stations,
@@ -97,80 +68,27 @@ Future<File> exportDatabaseToJson() async {
         'maintenance_stops': maintenanceStops,
       };
 
-      final jsonString = jsonEncode(exportData);
-      final directory = await getTemporaryDirectory();
-      final path = '${directory.path}/fuel_app_backup.json';
-      final file = File(path);
-      await file.writeAsString(jsonString);
+      final String jsonString = jsonEncode(exportData);
+      final Uint8List fileBytes = Uint8List.fromList(utf8.encode(jsonString));
 
-      await Share.shareXFiles(
-        [XFile(path)],
-        text: 'Here is my Fuel App data backup (JSON format).',
-        subject: 'Fuel App JSON Backup',
+      final String? outputPath = await FilePicker.saveFile(
+        dialogTitle: 'Save Fuel App Backup',
+        fileName: 'fuel_app_backup.json',
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        bytes: fileBytes,
       );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error exporting JSON: $e')),
-        );
+
+      if (outputPath == null) {
+        return null; // User cancelled / swiped back
       }
+      return true;
+    } catch (e) {
+      debugPrint('Error exporting JSON: $e');
+      return false;
     }
   }
 
-  // 2. Export as CSV Function
-  Future<void> _exportAsCsv(BuildContext context) async {
-    try {
-      final db = await DatabaseHelper.instance.database;
-      final List<Map<String, dynamic>> fuelStops = await db.query('fuel_stops');
-
-      if (fuelStops.isEmpty) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No fuel stop data available to export!')),
-          );
-        }
-        return;
-      }
-
-      StringBuffer csvBuffer = StringBuffer();
-      // CSV Headers
-      csvBuffer.writeln('ID,Car ID,Station ID,Date,Distance,Liters,Price Per Liter,Total Price,Additional Info');
-
-      // CSV Rows
-      for (var stop in fuelStops) {
-        final fuelStop = FuelStop.fromMap(stop);
-        final safeInfo = (fuelStop.additionalInfo ?? '').replaceAll('"', '""');
-        csvBuffer.writeln(
-          '${fuelStop.id ?? ''},'
-          '${fuelStop.carId},'
-          '${fuelStop.stationId ?? ''},'
-          '"${fuelStop.date}",'
-          '${fuelStop.distance ?? ''},'
-          '${fuelStop.liters ?? ''},'
-          '${fuelStop.pricePerLiter?.toStringAsFixed(3) ?? ''},'
-          '${fuelStop.totalPrice ?? ''},'
-          '"$safeInfo"'
-        );
-      }
-
-      final directory = await getTemporaryDirectory();
-      final path = '${directory.path}/fuel_stops_export.csv';
-      final file = File(path);
-      await file.writeAsString(csvBuffer.toString());
-
-      await Share.shareXFiles(
-        [XFile(path)],
-        text: 'Here is my Fuel App fuel stops export (.csv format).',
-        subject: 'Fuel App CSV Export',
-      );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error exporting CSV: $e')),
-        );
-      }
-    }
-  }
 
 
 String? encodeQueryParameters(Map<String, String> params) {
@@ -196,52 +114,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _buildNumber = info.buildNumber;
     });
   }
-
-  
-  void _showExportOptionsModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Choose Export Format',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              ListTile(
-                leading: const Icon(Icons.code, color: Colors.blue),
-                title: const Text('Export as JSON (Full Backup)'),
-                subtitle: const Text('Includes all cars, stations, and logs'),
-                onTap: () {
-                  Navigator.pop(sheetContext); // Close sheet
-                  _exportAsJson(context);
-                },
-              ),
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.table_chart, color: Colors.green),
-                title: const Text('Export Fuel Stops as CSV'),
-                subtitle: const Text('Readable in Excel or Google Sheets'),
-                onTap: () {
-                  Navigator.pop(sheetContext); // Close sheet
-                  _exportAsCsv(context);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-  
-  
 
   @override
   Widget build(BuildContext context) {
@@ -340,20 +212,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.upload, color: Colors.green),
             title: Text(AppLocalizations.of(context)!.exportdatabase),
             onTap: () async {
-              HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-              File file = await exportDatabaseToJson();
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databaseexported(file.path))));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.share, color: Colors.indigo),
-            title: const Text('Export & Share Database !!!Experimental feature!!!'), // Or use AppLocalizations if localized
-            subtitle: const Text('Choose format to export and send files'),
-            onTap: () {
               HapticFeedback.mediumImpact();
-              _showExportOptionsModal(context);
+              final messenger = ScaffoldMessenger.of(context);
+              final l10n = AppLocalizations.of(context)!;
+
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.exportingdatabase)),
+              );
+
+              final bool? result = await _exportAsJson();
+
+              if (!mounted) return;
+              messenger.hideCurrentSnackBar();
+
+              if (result == true) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.exportcomplete),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              } else if (result == false) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.exportfailed),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+              // If result is null, the user cancelled the operation, so we do nothing.
             },
           ),
+          
           Card(
             child: ExpansionTile(
               leading: const Icon(Icons.delete_forever, color: Colors.red),
