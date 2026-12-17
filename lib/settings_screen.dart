@@ -409,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.info_outline),
             title: const Text('App Version'), // You can replace this with your localized string
             trailing: const Icon(Icons.chevron_right), // Shows the user it's clickable
-            subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version+$_buildNumber'),
+            subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version'),
             onTap: () {
               HapticFeedback.mediumImpact();
               Navigator.push(

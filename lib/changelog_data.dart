@@ -14,6 +14,11 @@ class AppVersionInfo {
 
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
+    AppVersionInfo(
+    version: '1.0.2+21',
+    title: 'Redesigned Statistics & Layout Polish',
+    description: '• Reorganized the Statistics screen into 4 clean tabs (Overview, Charts, Cars, Calendar) with localized labels.\n• Updated the Manage Data and Statistics tab bars to fit cleanly across the screen width.\n• Tightened spacing on the Home screen so recent logs fit without unnecessary scrolling.',
+  ),
   AppVersionInfo(
     version: '1.0.1+20',
     title: 'Added Export/Import Functionality',

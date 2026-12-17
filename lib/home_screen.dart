@@ -238,7 +238,7 @@ class HomeScreenState extends State<HomeScreen> {
               },
             ),
             
-            const SizedBox(height: 80), // Extra space at the bottom for the FAB
+           //const SizedBox(height: 80), // Extra space at the bottom for the FAB
         ],
       ),
     );

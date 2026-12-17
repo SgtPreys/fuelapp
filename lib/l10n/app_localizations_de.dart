@@ -621,4 +621,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importfailed => 'Import fehlgeschlagen!';
+
+  @override
+  String get overview => 'Übersicht';
+
+  @override
+  String get charts => 'Diagramme';
+
+  @override
+  String get calendar => 'Kalender';
 }

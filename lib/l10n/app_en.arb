@@ -237,7 +237,11 @@
   "exportcomplete": "Export complete!",
   "importcomplete": "Import complete!",
   "exportfailed": "Export failed!",
-  "importfailed": "Import failed!"
+  "importfailed": "Import failed!",
+
+  "overview": "Overview",
+  "charts": "Charts",
+  "calendar": "Calendar"
 
 
 

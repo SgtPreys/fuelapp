@@ -221,6 +221,9 @@
   "exportcomplete": "Export abgeschlossen!",
   "importcomplete": "Import abgeschlossen!",
   "exportfailed": "Export fehlgeschlagen!",
-  "importfailed": "Import fehlgeschlagen!"
+  "importfailed": "Import fehlgeschlagen!",
+  "overview": "Übersicht",
+  "charts": "Diagramme",
+  "calendar": "Kalender"
 
 }

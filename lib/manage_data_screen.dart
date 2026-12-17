@@ -143,8 +143,8 @@ class ManageDataScreenState extends State<ManageDataScreen> {
           ),
           
           TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
+            //isScrollable: true,
+            //tabAlignment: TabAlignment.start,
             labelColor: Colors.blue,
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.blue,

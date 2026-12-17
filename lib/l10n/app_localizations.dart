@@ -1291,6 +1291,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed!'**
   String get importfailed;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @charts.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts'**
+  String get charts;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
 }
 
 class _AppLocalizationsDelegate

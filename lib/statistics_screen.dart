@@ -290,6 +290,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -300,74 +301,120 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgConsumption = _totalDistance > 0 && _totalLiters > 0 ? (_totalLiters / _totalDistance) * 100 : 0.0;
     double costPerKm = _totalDistance > 0 ? totalRunningCost / _totalDistance : 0.0;
 
+        return DefaultTabController(
+      length: 4,
+      child: Column(
+        children: [
+          TabBar(
+            //isScrollable: false,
+            //tabAlignment: TabAlignment.start,
+            labelColor: Colors.blue,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: Colors.blue,
+            tabs: [
+              Tab(icon: const Icon(Icons.dashboard), text: AppLocalizations.of(context)!.overview),
+              Tab(icon: Icon(Icons.show_chart), text: AppLocalizations.of(context)!.charts),
+              Tab(icon: const Icon(Icons.directions_car), text: AppLocalizations.of(context)!.cars),
+              Tab(icon: const Icon(Icons.calendar_month), text: AppLocalizations.of(context)!.calendar),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _buildOverviewTab(context, totalRunningCost, avgConsumption, costPerKm),
+                _buildChartsTab(context),
+                _buildPerCarTab(context),
+                _buildCalendarTab(context),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPerCarTab(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 20),
-
-
           // --- PER-CAR STATISTICS ---
-          Text(AppLocalizations.of(context)!.performancepervehicle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          const SizedBox(height: 10),
-          if (_carStats.isEmpty)
-            Card(child: Padding(padding: EdgeInsets.all(16.0), child: Text(AppLocalizations.of(context)!.nocarsavailable)))
-          else
-            ..._carStats.map((car) {
-              // 1. Grab the specific ID for this car
-              int carId = car['id'] ?? car['carId'] ?? 0; // Fallback to 0 if neither is available
-              
-              return Card(
-                child: ExpansionTile(
-                  
-                  title: Text(car['carName'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                  children: [
-                    _buildListTile('Total Fuel Consumed', '${(car['totalLiters'] ?? 0).toStringAsFixed(1)} L'),
-                    _buildListTile('Total Distance', '${(car['totalDistance'] ?? 0).toStringAsFixed(0)} km'),
-                    _buildListTile('Total Fuel Spent', '€${(car['totalFuelCost'] ?? 0).toStringAsFixed(2)}'),
-                    _buildListTile('Total Maint. Spent', '€${(car['totalMaintenanceCost'] ?? 0).toStringAsFixed(2)}'),
-                    _buildListTile('Total Running Cost', '€${((car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0)).toStringAsFixed(2)}'),
-                    const Divider(),
+            Text(AppLocalizations.of(context)!.performancepervehicle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+            const SizedBox(height: 10),
+            if (_carStats.isEmpty)
+              Card(child: Padding(padding: EdgeInsets.all(16.0), child: Text(AppLocalizations.of(context)!.nocarsavailable)))
+            else
+              ..._carStats.map((car) {
+                // 1. Grab the specific ID for this car
+                int carId = car['id'] ?? car['carId'] ?? 0; // Fallback to 0 if neither is available
+                
+                return Card(
+                  child: ExpansionTile(
                     
-                    // ADD THIS NEW LINE:
-                    Builder(builder: (context) {
-                      //double totalCost = (car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0);
-                      // If you want Cost Per KM to include the car price too:
-                      double totalCost = (car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0);
-                      double totalDist = (car['totalDistance'] ?? 0);
-                      double costPerKm = totalDist > 0 ? (totalCost / totalDist) : 0.0;
+                    title: Text(car['carName'], style: const TextStyle(fontWeight: FontWeight.bold)),
+                    children: [
+                      _buildListTile('Total Fuel Consumed', '${(car['totalLiters'] ?? 0).toStringAsFixed(1)} L'),
+                      _buildListTile('Total Distance', '${(car['totalDistance'] ?? 0).toStringAsFixed(0)} km'),
+                      _buildListTile('Total Fuel Spent', '€${(car['totalFuelCost'] ?? 0).toStringAsFixed(2)}'),
+                      _buildListTile('Total Maint. Spent', '€${(car['totalMaintenanceCost'] ?? 0).toStringAsFixed(2)}'),
+                      _buildListTile('Total Running Cost', '€${((car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0)).toStringAsFixed(2)}'),
+                      const Divider(),
                       
-                      return _buildListTile('Cost per KM', '€${costPerKm.toStringAsFixed(2)} / km');
-                    }),
+                      // ADD THIS NEW LINE:
+                      Builder(builder: (context) {
+                        //double totalCost = (car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0);
+                        // If you want Cost Per KM to include the car price too:
+                        double totalCost = (car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0);
+                        double totalDist = (car['totalDistance'] ?? 0);
+                        double costPerKm = totalDist > 0 ? (totalCost / totalDist) : 0.0;
+                        
+                        return _buildListTile('Cost per KM', '€${costPerKm.toStringAsFixed(2)} / km');
+                      }),
 
-                    const Divider(),
-                    _buildListTile('Avg. Price/L', '€${(car['avgPricePerLiter'] ?? 0).toStringAsFixed(2)}'),
-                    _buildListTile('Avg. Cost/Stop', '€${(car['avgCostPerStop'] ?? 0).toStringAsFixed(2)}'),
-                    _buildListTile('Avg. Liters/Stop', '${(car['avgLitersPerStop'] ?? 0).toStringAsFixed(1)} L'),
-                    _buildListTile('Avg. Dist./Stop', '${(car['avgDistancePerStop'] ?? 0).toStringAsFixed(0)} km'),
-                    _buildListTile('Avg. Consumption', '${(car['avgConsumption'] ?? 0).toStringAsFixed(2)} L/100km'),
-                    const Divider(),
-                    
-                    // 2. Use carId instead of car here!
-                    _buildMiniChart(
-                      AppLocalizations.of(context)!.chartconsumption, 
-                      _carConsumptionSpots[carId] ?? [], 
-                      _consumptionDates,
-                      Colors.blue
-                    ),
-                    _buildMiniChart(
-                      AppLocalizations.of(context)!.chartpriceperliter, 
-                      _carPriceSpots[carId] ?? [], 
-                      _consumptionDates,
-                      Colors.green
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                ),
-              );
-            }), // Replaced the => with {} and a return statement
-          const SizedBox(height: 30),
+                      const Divider(),
+                      _buildListTile('Avg. Price/L', '€${(car['avgPricePerLiter'] ?? 0).toStringAsFixed(2)}'),
+                      _buildListTile('Avg. Cost/Stop', '€${(car['avgCostPerStop'] ?? 0).toStringAsFixed(2)}'),
+                      _buildListTile('Avg. Liters/Stop', '${(car['avgLitersPerStop'] ?? 0).toStringAsFixed(1)} L'),
+                      _buildListTile('Avg. Dist./Stop', '${(car['avgDistancePerStop'] ?? 0).toStringAsFixed(0)} km'),
+                      _buildListTile('Avg. Consumption', '${(car['avgConsumption'] ?? 0).toStringAsFixed(2)} L/100km'),
+                      const Divider(),
+                      
+                      // 2. Use carId instead of car here!
+                      _buildMiniChart(
+                        AppLocalizations.of(context)!.chartconsumption, 
+                        _carConsumptionSpots[carId] ?? [], 
+                        _consumptionDates,
+                        Colors.blue
+                      ),
+                      _buildMiniChart(
+                        AppLocalizations.of(context)!.chartpriceperliter, 
+                        _carPriceSpots[carId] ?? [], 
+                        _consumptionDates,
+                        Colors.green
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                );
+              }), // Replaced the => with {} and a return statement
+            const SizedBox(height: 30),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverviewTab(
+    BuildContext context,
+    double totalRunningCost,
+    double avgConsumption,
+    double costPerKm,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // --- HIGH LEVEL AGGREGATES ---
           Text(AppLocalizations.of(context)!.totalcosts, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
           const SizedBox(height: 10),
@@ -413,85 +460,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlytotal, '€${_avgTotalMonthly.toStringAsFixed(2)}', Icons.calendar_month, Colors.teal)),
             ],
           ),
-          //Monthly spend cards horizontally
-          if (_monthlySpendList.isEmpty)
-            Text(AppLocalizations.of(context)!.nodatayet, style: TextStyle(color: Colors.grey))
-          else
-            SizedBox(
-              height: 130, // Increased height to fit three lines
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _monthlySpendList.length,
-                itemBuilder: (context, index) {
-                  final item = _monthlySpendList[index];
-                  final monthYear = item['monthYear'] ?? 'Unknown';
-                  
-                  // Extract ALL values directly from the tapped month
-                  final fuel = (item['fuelSpend'] as num?)?.toDouble() ?? 0.0;
-                  final maint = (item['maintSpend'] as num?)?.toDouble() ?? 0.0;
-                  final carSpend = (item['carSpend'] as num?)?.toDouble() ?? 0.0;
-                  final carIncome = (item['carIncome'] as num?)?.toDouble() ?? 0.0;
-                  final total = (item['totalSpend'] as num?)?.toDouble() ?? 0.0;
-                  final dist = (item['distance'] as num?)?.toDouble() ?? 0.0;
-                  final lit = (item['liters'] as num?)?.toDouble() ?? 0.0;
-                  
-                  return SizedBox(
-                    width: 160, 
-                    child: Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12), 
-                        onTap: () {
-                          // Calculate efficiencies strictly using this month's numbers
-                          double calcConsumption = dist > 0 ? (lit / dist) * 100 : 0.0;
-                          double calcPricePerLiter = lit > 0 ? (fuel / lit) : 0.0;
-                          double calcLitersPerEuro = fuel > 0 ? (lit / fuel) : 0.0;
-                          double calcCostPerKm = dist > 0 ? (total / dist) : 0.0;
-
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true, 
-                            showDragHandle: true,
-                            builder: (context) => StatisticsAvgCard(
-                              selectedPeriod: monthYear.toString(), 
-                              avgFuelSpend: fuel,
-                              avgMaintSpend: maint,
-                              avgCarSpend: carSpend,
-                              avgCarIncome: carIncome,
-                              totalAvgSpend: total,
-                              avgDistance: dist,
-                              avgLiters: lit,
-                              avgConsumption: calcConsumption,
-                              avgPricePerLiter: calcPricePerLiter,
-                              avgLitersPerEuro: calcLitersPerEuro,
-                              avgCostPerKm: calcCostPerKm,
-                            ),
-                          );
-                          HapticFeedback.mediumImpact();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(monthYear, style: const TextStyle(fontSize: 14, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 6),
-                              Text('Fuel: €${fuel.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.blue)),
-                              const SizedBox(height: 2),
-                              Text('Maint: €${maint.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.orange)),
-                              const Divider(height: 8),
-                              Text('Total: €${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-            ),),
+          const SizedBox(height: 10),
+          _buildPeriodSpendList(_monthlySpendList, 'monthYear'),
           const SizedBox(height: 30),
+
           //Yearly Spend area 
           Text(AppLocalizations.of(context)!.yearlyspend, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
           const SizedBox(height: 10),
@@ -504,91 +476,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, '€${_avgTotalYearly.toStringAsFixed(2)}', Icons.calendar_today, Colors.teal)),
             ],
           ),
-          
-
-          //NEEDS TO BE UPDATED: YEARLY SPEND HORIZONTAL LIST
-          if (_yearlySpendList.isEmpty)
-          Text(AppLocalizations.of(context)!.nodatayet, style: const TextStyle(color: Colors.grey))
-        else
-          SizedBox(
-            height: 130, // Increased height to fit three lines
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _yearlySpendList.length, // CHANGED: Now using the yearly list
-              itemBuilder: (context, index) {
-                final item = _yearlySpendList[index]; 
-                final yearString = item['year']?.toString() ?? 'Unknown'; 
-                
-                // Extract ALL values directly from the tapped year
-                final fuel = (item['fuelSpend'] as num?)?.toDouble() ?? 0.0;
-                final maint = (item['maintSpend'] as num?)?.toDouble() ?? 0.0;
-                final carSpend = (item['carSpend'] as num?)?.toDouble() ?? 0.0;
-                final carIncome = (item['carIncome'] as num?)?.toDouble() ?? 0.0;
-                final total = (item['totalSpend'] as num?)?.toDouble() ?? 0.0;
-                final dist = (item['distance'] as num?)?.toDouble() ?? 0.0;
-                final lit = (item['liters'] as num?)?.toDouble() ?? 0.0;
-                
-                return SizedBox(
-                    width: 160, 
-                    child: Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12), 
-                        onTap: () {
-                          // Calculate efficiencies strictly using this year's numbers
-                          double calcConsumption = dist > 0 ? (lit / dist) * 100 : 0.0;
-                          double calcPricePerLiter = lit > 0 ? (fuel / lit) : 0.0;
-                          double calcLitersPerEuro = fuel > 0 ? (lit / fuel) : 0.0;
-                          double calcCostPerKm = dist > 0 ? (total / dist) : 0.0;
-
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true, 
-                            showDragHandle: true,
-                            builder: (context) => StatisticsAvgCard(
-                              selectedPeriod: yearString,
-                              avgFuelSpend: fuel,
-                              avgMaintSpend: maint,
-                              avgCarSpend: carSpend,
-                              avgCarIncome: carIncome,
-                              totalAvgSpend: total,
-                              avgDistance: dist,
-                              avgLiters: lit,
-                              avgConsumption: calcConsumption,
-                              avgPricePerLiter: calcPricePerLiter,
-                              avgLitersPerEuro: calcLitersPerEuro,
-                              avgCostPerKm: calcCostPerKm,
-                            ),
-                          );
-                          HapticFeedback.mediumImpact();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(yearString, style: const TextStyle(fontSize: 14, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 6),
-                              Text('Fuel: €${fuel.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.blue)),
-                              const SizedBox(height: 2),
-                              Text('Maint: €${maint.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.orange)),
-                              const Divider(height: 8),
-                              Text('Total: €${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-              },
-          ),
-          ),
+          const SizedBox(height: 10),
+          _buildPeriodSpendList(_yearlySpendList, 'year'),
           const SizedBox(height: 30),
-
-          // --- NEW CALENDAR SECTION ---
-          Padding(
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildCalendarTab(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+           Padding(
             padding: EdgeInsets.only(top: 24.0, bottom: 8.0),
             child: Text(AppLocalizations.of(context)!.expensecalender, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
           ),
@@ -685,9 +587,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
           const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
 
-         
-
+  Widget _buildChartsTab(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // --- CHARTS ---
           Text(AppLocalizations.of(context)!.chartconsumption, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
           const SizedBox(height: 10),
@@ -723,6 +633,86 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ),
     ); // <-- NEW ANIMATION
+  }
+
+  Widget _buildPeriodSpendList(List<Map<String, dynamic>> items, String periodKey) {
+    if (items.isEmpty) {
+      return Text(AppLocalizations.of(context)!.nodatayet, style: const TextStyle(color: Colors.grey));
+    }
+
+    return SizedBox(
+      height: 130,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final periodLabel = item[periodKey]?.toString() ?? 'Unknown';
+
+          final fuel = (item['fuelSpend'] as num?)?.toDouble() ?? 0.0;
+          final maint = (item['maintSpend'] as num?)?.toDouble() ?? 0.0;
+          final carSpend = (item['carSpend'] as num?)?.toDouble() ?? 0.0;
+          final carIncome = (item['carIncome'] as num?)?.toDouble() ?? 0.0;
+          final total = (item['totalSpend'] as num?)?.toDouble() ?? 0.0;
+          final dist = (item['distance'] as num?)?.toDouble() ?? 0.0;
+          final lit = (item['liters'] as num?)?.toDouble() ?? 0.0;
+
+          return SizedBox(
+            width: 160,
+            child: Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  final double calcConsumption = dist > 0 ? (lit / dist) * 100 : 0.0;
+                  final double calcPricePerLiter = lit > 0 ? (fuel / lit) : 0.0;
+                  final double calcLitersPerEuro = fuel > 0 ? (lit / fuel) : 0.0;
+                  final double calcCostPerKm = dist > 0 ? (total / dist) : 0.0;
+
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (context) => StatisticsAvgCard(
+                      selectedPeriod: periodLabel,
+                      avgFuelSpend: fuel,
+                      avgMaintSpend: maint,
+                      avgCarSpend: carSpend,
+                      avgCarIncome: carIncome,
+                      totalAvgSpend: total,
+                      avgDistance: dist,
+                      avgLiters: lit,
+                      avgConsumption: calcConsumption,
+                      avgPricePerLiter: calcPricePerLiter,
+                      avgLitersPerEuro: calcLitersPerEuro,
+                      avgCostPerKm: calcCostPerKm,
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(periodLabel, style: const TextStyle(fontSize: 14, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      Text('Fuel: €${fuel.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.blue)),
+                      const SizedBox(height: 2),
+                      Text('Maint: €${maint.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.orange)),
+                      const Divider(height: 8),
+                      Text('Total: €${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _buildChartCard(List<FlSpot> spots, List<String> bottomLabels, Color lineColor) {
