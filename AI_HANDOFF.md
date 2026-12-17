@@ -12,8 +12,9 @@
 1. **Fix & upgrade charts** (`lib/statistics_screen.dart`):
    - Store per-car dates (`Map<int, List<String>>`) instead of passing global `_consumptionDates` to `_buildMiniChart`.
    - Wire up already-declared `_costPerKmSpots` / `_carCostPerKmSpots`, add `LineTouchData` tooltips, and combine charts with a metric toggle (`Consumption` / `Price/L` / `Cost/km`).
-2. **Dynamic insights & car filter** (`lib/statistics_screen.dart`):
+2. **Dynamic insights, car filter & detailed maintenance stats** (`lib/statistics_screen.dart`, `lib/database/database_helper.dart`):
    - Reuse `_loadStatistics()` data for an `All Cars` / single-car filter and a conditional Highlights card (month-over-month spend %, cheapest avg. station, best/worst consumption stop).
+   - Add detailed maintenance analytics using `maintenance_stops` (`occurrence`, `companyId`, `totalPrice`, `date`): spend & count breakdown by `occurrence` type and by `company`, avg. cost per service, days since last service, and per-car maintenance stats/charts.
 3. **Currency & distance units via `UnitsProvider`** (`lib/providers/`, `lib/main.dart`, UI + `.arb` files):
    - Mirror `LanguageProvider` (`ChangeNotifier` + `SharedPreferences`) with `formatCurrency()` / `formatDistance()` helpers to replace hardcoded `€`, `km`, and `(€)` `.arb` labels (start with display units before adding conversion math).
 4. **Local push notifications (TÜV / maintenance)** (`lib/main.dart`, `lib/car_form.dart`, `lib/home_screen.dart`):
