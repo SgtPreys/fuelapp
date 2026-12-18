@@ -224,6 +224,14 @@
   "importfailed": "Import fehlgeschlagen!",
   "overview": "Übersicht",
   "charts": "Diagramme",
-  "calendar": "Kalender"
+  "calendar": "Kalender",
+  "costs": "Kosten",
+  "mainttypes": "Wartungstypen",
+  "highlights": "Highlights",
+  "cheapeststation": "Günstigste Ø Tankstelle",
+  "bestconsumption": "Beste Verbrauchslage",
+  "lastmaintenance": "Letzte Wartung",
+  "bytype": "Nach Typ",
+  "byworkshop": "Nach Werkstatt"
 
 }

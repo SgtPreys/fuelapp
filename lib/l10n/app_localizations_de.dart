@@ -630,4 +630,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get calendar => 'Kalender';
+
+  @override
+  String get costs => 'Kosten';
+
+  @override
+  String get mainttypes => 'Wartungstypen';
+
+  @override
+  String get highlights => 'Highlights';
+
+  @override
+  String get cheapeststation => 'Günstigste Ø Tankstelle';
+
+  @override
+  String get bestconsumption => 'Beste Verbrauchslage';
+
+  @override
+  String get lastmaintenance => 'Letzte Wartung';
+
+  @override
+  String get bytype => 'Nach Typ';
+
+  @override
+  String get byworkshop => 'Nach Werkstatt';
 }

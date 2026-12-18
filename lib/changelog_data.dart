@@ -14,7 +14,12 @@ class AppVersionInfo {
 
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
-    AppVersionInfo(
+  AppVersionInfo(
+    version: '1.0.2+22',
+    title: 'Interactive Charts, Vehicle Filter & Maintenance Insights',
+    description: '• Upgraded Statistics charts with interactive touch tooltips, Cost/km tracking, and a customizable Pie Chart with toggleable slices.\n• Added a vehicle filter (Active, All, or individual cars) so sold and retired cars no longer clutter your Overview.\n• Added a Highlights card and detailed Maintenance breakdowns by service type, workshop, and vehicle.\n• Fixed double vibration on the Statistics tab and a crash when switching tabs quickly.',
+  ),
+  AppVersionInfo(
     version: '1.0.2+21',
     title: 'Redesigned Statistics & Layout Polish',
     description: '• Reorganized the Statistics screen into 4 clean tabs (Overview, Charts, Cars, Calendar) with localized labels.\n• Updated the Manage Data and Statistics tab bars to fit cleanly across the screen width.\n• Tightened spacing on the Home screen so recent logs fit without unnecessary scrolling.',

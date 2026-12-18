@@ -10,6 +10,19 @@ import 'l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'statistics_avgcardform.dart';
 
+enum ChartMetric { consumption, pricePerLiter, costPerKm }
+enum PieMetric { costSplit, byCar, maintenanceType, byStation }
+
+class _PieSlice {
+  final String label;
+  final double value;
+  final Color color;
+  const _PieSlice(this.label, this.value, this.color);
+}
+class _MaintSummary {
+  int count = 0;
+  double total = 0.0;
+}
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -42,6 +55,34 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Map<int, List<FlSpot>> _carPriceSpots = {};
   Map<int, List<FlSpot>> _carCostPerKmSpots = {};
 
+  ChartMetric _selectedMetric = ChartMetric.consumption;
+
+  Map<int, List<String>> _carConsumptionDates = {};
+  Map<int, List<String>> _carPriceDates = {};
+  Map<int, List<String>> _carCostPerKmDates = {};
+
+  PieMetric _selectedPieMetric = PieMetric.costSplit;
+  int _touchedPieIndex = -1;
+  final Set<String> _excludedPieLabels = {};
+  Map<String, double> _maintByType = {};
+  Map<String, double> _fuelByStation = {};
+
+  // -1 = Active cars only (default), 0 = All cars, > 0 = specific carId
+  int _selectedCarFilter = -1;
+  List<Map<String, dynamic>> _allCars = [];
+  List<Map<String, dynamic>> _allFuelStops = [];
+  List<Map<String, dynamic>> _allMaintStops = [];
+
+  int _maintCount = 0;
+  double _avgMaintCost = 0.0;
+  int? _daysSinceLastMaint;
+  Map<String, _MaintSummary> _maintSummaryByType = {};
+  Map<String, _MaintSummary> _maintSummaryByCompany = {};
+
+  double? _momChangePct;
+  String? _momLabel;
+  String? _cheapestStationText;
+  String? _bestConsumptionText;
 
 
   DateTime _focusedDay = DateTime.now();
@@ -79,23 +120,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Future<void> _loadStatistics() async {
-    final fuelData = await DatabaseHelper.instance.getFuelAggregates();
-    final maintCost = await DatabaseHelper.instance.getTotalMaintenanceCost();
-    // We will use allFuelStops directly for the chart so we don't need chartRawData anymore
+    final cars = await DatabaseHelper.instance.getAllCars();
     final carStats = await DatabaseHelper.instance.getStatsPerCar();
-    final monthlyData = await DatabaseHelper.instance.getMonthlySpend();
-    final yearlyData = await DatabaseHelper.instance.getYearlySpend();
-
     final db = await DatabaseHelper.instance.database;
-    
-    // Fetching Data with Names for the Calendar
+
     final allFuelStops = await db.rawQuery('''
       SELECT f.*, s.name as stationName 
       FROM fuel_stops f 
       LEFT JOIN stations s ON f.stationId = s.id
       ORDER BY f.date ASC
     ''');
-    
+
     final allMaintStops = await db.rawQuery('''
       SELECT m.*, c.name as companyName 
       FROM maintenance_stops m 
@@ -103,69 +138,260 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ORDER BY m.date ASC
     ''');
 
-    // 1. --- PER-CAR CHARTS LOGIC ---
+    _allCars = cars;
+    _carStats = carStats;
+    _allFuelStops = allFuelStops;
+    _allMaintStops = allMaintStops;
+
+    _recomputeFilteredStats();
+  }
+
+    void _recomputeFilteredStats() {
+    // 1. Determine which car IDs match the selected filter
+    final Set<int> allowedCarIds = {};
+    for (var car in _allCars) {
+      final int id = car['id'] as int;
+      final String status = (car['status'] ?? 'Active').toString();
+      if (_selectedCarFilter == -1 && status == 'Active') {
+        allowedCarIds.add(id);
+      } else if (_selectedCarFilter == 0) {
+        allowedCarIds.add(id);
+      } else if (_selectedCarFilter == id) {
+        allowedCarIds.add(id);
+      }
+    }
+
+    final filteredCars = _allCars.where((c) => allowedCarIds.contains(c['id'])).toList();
+    final filteredFuel = _allFuelStops.where((f) => allowedCarIds.contains(f['carId'])).toList();
+    final filteredMaint = _allMaintStops.where((m) => allowedCarIds.contains(m['carId'])).toList();
+
+    // 2. Totals from filtered fuel, maintenance, and cars
+    double totalFuelCost = 0.0;
+    double totalDistance = 0.0;
+    double totalLiters = 0.0;
+    for (var f in filteredFuel) {
+      totalFuelCost += (f['totalPrice'] as num?)?.toDouble() ?? 0.0;
+      totalDistance += (f['distance'] as num?)?.toDouble() ?? 0.0;
+      totalLiters += (f['liters'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    double totalMaintCost = 0.0;
+    for (var m in filteredMaint) {
+      totalMaintCost += (m['totalPrice'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    double totalCarSpend = 0.0;
+    double totalCarIncome = 0.0;
+    for (var c in filteredCars) {
+      totalCarSpend += (c['boughtPrice'] as num?)?.toDouble() ?? 0.0;
+      totalCarIncome += (c['soldPrice'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    // 3. Build Monthly & Yearly maps from filtered lists
+    final Map<String, Map<String, dynamic>> monthlyMap = {};
+    final Map<String, Map<String, dynamic>> yearlyMap = {};
+
+    void addPeriod(String? dateStr, {double fuel = 0, double maint = 0, double carSpend = 0, double carIncome = 0, double dist = 0, double lit = 0}) {
+      if (dateStr == null || dateStr.trim().length < 7) return;
+      final monthKey = dateStr.substring(0, 7);
+      final yearKey = dateStr.substring(0, 4);
+
+      monthlyMap.putIfAbsent(monthKey, () => {
+        'monthYear': monthKey, 'fuelSpend': 0.0, 'maintSpend': 0.0,
+        'carSpend': 0.0, 'carIncome': 0.0, 'distance': 0.0, 'liters': 0.0, 'totalSpend': 0.0,
+      });
+      yearlyMap.putIfAbsent(yearKey, () => {
+        'year': yearKey, 'fuelSpend': 0.0, 'maintSpend': 0.0,
+        'carSpend': 0.0, 'carIncome': 0.0, 'distance': 0.0, 'liters': 0.0, 'totalSpend': 0.0,
+      });
+
+      for (final m in [monthlyMap[monthKey]!, yearlyMap[yearKey]!]) {
+        m['fuelSpend'] += fuel;
+        m['maintSpend'] += maint;
+        m['carSpend'] += carSpend;
+        m['carIncome'] += carIncome;
+        m['distance'] += dist;
+        m['liters'] += lit;
+        m['totalSpend'] = m['fuelSpend'] + m['maintSpend'] + m['carSpend'] - m['carIncome'];
+      }
+    }
+
+    for (var f in filteredFuel) {
+      addPeriod(
+        f['date']?.toString(),
+        fuel: (f['totalPrice'] as num?)?.toDouble() ?? 0.0,
+        dist: (f['distance'] as num?)?.toDouble() ?? 0.0,
+        lit: (f['liters'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+    for (var m in filteredMaint) {
+      addPeriod(
+        m['date']?.toString(),
+        maint: (m['totalPrice'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+    for (var c in filteredCars) {
+      addPeriod(c['boughtDate']?.toString(), carSpend: (c['boughtPrice'] as num?)?.toDouble() ?? 0.0);
+      addPeriod(c['soldDate']?.toString(), carIncome: (c['soldPrice'] as num?)?.toDouble() ?? 0.0);
+    }
+
+    final monthlyData = monthlyMap.values.toList()
+      ..sort((a, b) => (b['monthYear'] as String).compareTo(a['monthYear'] as String));
+    final yearlyData = yearlyMap.values.toList()
+      ..sort((a, b) => (b['year'] as String).compareTo(a['year'] as String));
+
+  //1. --- PER-CAR & GLOBAL CHARTS LOGIC ---
     Map<int, List<FlSpot>> tempCarCSpots = {};
     Map<int, List<FlSpot>> tempCarPSpots = {};
-    Map<int, double> xIndexes = {};
+    Map<int, List<FlSpot>> tempCarCostSpots = {};
+    Map<int, List<String>> tempCarCDates = {};
+    Map<int, List<String>> tempCarPDates = {};
+    Map<int, List<String>> tempCarCostDates = {};
 
-    for (var row in allFuelStops) {
+    List<FlSpot> cSpots = [];
+    List<FlSpot> pSpots = [];
+    List<FlSpot> costSpots = [];
+    List<String> tempConsumptionDates = [];
+    List<String> tempPriceDates = [];
+    List<String> tempCostDates = [];
+
+    for (var row in filteredFuel) {
       int carId = row['carId'] as int;
       double l = (row['liters'] as num?)?.toDouble() ?? 0;
       double d = (row['distance'] as num?)?.toDouble() ?? 0;
       double p = (row['totalPrice'] as num?)?.toDouble() ?? 0;
 
+      String formattedDate = "";
+      final parsedDate = row['date'] != null ? DateTime.tryParse(row['date'].toString()) : null;
+      if (parsedDate != null) {
+        formattedDate =
+            "${parsedDate.day.toString().padLeft(2, '0')}.${parsedDate.month.toString().padLeft(2, '0')}.${parsedDate.year.toString().padLeft(2, '0')}";
+      }
+
       tempCarCSpots.putIfAbsent(carId, () => []);
       tempCarPSpots.putIfAbsent(carId, () => []);
-      xIndexes.putIfAbsent(carId, () => 0.0);
+      tempCarCostSpots.putIfAbsent(carId, () => []);
+      tempCarCDates.putIfAbsent(carId, () => []);
+      tempCarPDates.putIfAbsent(carId, () => []);
+      tempCarCostDates.putIfAbsent(carId, () => []);
 
-      bool validEntry = false;
       if (l > 0 && d > 0) {
-        tempCarCSpots[carId]!.add(FlSpot(xIndexes[carId]!, (l / d) * 100));
-        validEntry = true;
+        final double val = (l / d) * 100;
+        tempCarCSpots[carId]!.add(FlSpot(tempCarCSpots[carId]!.length.toDouble(), val));
+        tempCarCDates[carId]!.add(formattedDate);
+
+        cSpots.add(FlSpot(cSpots.length.toDouble(), val));
+        tempConsumptionDates.add(formattedDate);
       }
       if (l > 0 && p > 0) {
-        tempCarPSpots[carId]!.add(FlSpot(xIndexes[carId]!, p / l));
-        validEntry = true;
+        final double val = p / l;
+        tempCarPSpots[carId]!.add(FlSpot(tempCarPSpots[carId]!.length.toDouble(), val));
+        tempCarPDates[carId]!.add(formattedDate);
+
+        pSpots.add(FlSpot(pSpots.length.toDouble(), val));
+        tempPriceDates.add(formattedDate);
       }
-      if (validEntry) {
-        xIndexes[carId] = xIndexes[carId]! + 1;
+      if (p > 0 && d > 0) {
+        final double val = p / d;
+        tempCarCostSpots[carId]!.add(FlSpot(tempCarCostSpots[carId]!.length.toDouble(), val));
+        tempCarCostDates[carId]!.add(formattedDate);
+
+        costSpots.add(FlSpot(costSpots.length.toDouble(), val));
+        tempCostDates.add(formattedDate);
       }
     }
-    
 
-    // 2. --- GLOBAL CHARTS & DATES LOGIC ---
-    List<FlSpot> cSpots = [];
-    List<FlSpot> pSpots = [];
-    List<String> tempConsumptionDates = [];
-    List<String> tempPriceDates = [];
-    double globalXIndex = 0; 
-    
-    for (var row in allFuelStops) {
-      double l = (row['liters'] as num?)?.toDouble() ?? 0;
-      double d = (row['distance'] as num?)?.toDouble() ?? 0;
-      double p = (row['totalPrice'] as num?)?.toDouble() ?? 0;
-      
-      // Extract and format the date for the X-Axis (e.g., "12.04" or "05.11")
-      String formattedDate = "";
-      if (row['date'] != null) {
-        DateTime date = DateTime.parse(row['date'].toString());
-        formattedDate = "${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year.toString().padLeft(2, '0')}";
+    final Map<String, double> tempMaintByType = {};
+    for (var m in filteredMaint) {
+      final String type = (m['occurrence'] ?? 'Other').toString().trim();
+      final double price = (m['totalPrice'] as num?)?.toDouble() ?? 0.0;
+      if (price > 0) {
+        tempMaintByType[type] = (tempMaintByType[type] ?? 0.0) + price;
       }
+    }
 
-      bool validGlobalEntry = false;
+    final Map<String, double> tempFuelByStation = {};
+    for (var f in filteredFuel) {
+      final String station = (f['stationName'] ?? 'Unknown').toString().trim();
+      final double price = (f['totalPrice'] as num?)?.toDouble() ?? 0.0;
+      if (price > 0) {
+        tempFuelByStation[station] = (tempFuelByStation[station] ?? 0.0) + price;
+      }
+    }
+
+    // --- DETAILED MAINTENANCE ANALYTICS ---
+    final Map<String, _MaintSummary> tempTypeSummary = {};
+    final Map<String, _MaintSummary> tempCompanySummary = {};
+    DateTime? latestMaintDate;
+
+    for (var m in filteredMaint) {
+      final type = (m['occurrence'] ?? 'Other').toString().trim();
+      final company = (m['companyName'] ?? 'Unknown').toString().trim();
+      final price = (m['totalPrice'] as num?)?.toDouble() ?? 0.0;
+
+      tempTypeSummary.putIfAbsent(type, () => _MaintSummary());
+      tempTypeSummary[type]!.count++;
+      tempTypeSummary[type]!.total += price;
+
+      tempCompanySummary.putIfAbsent(company, () => _MaintSummary());
+      tempCompanySummary[company]!.count++;
+      tempCompanySummary[company]!.total += price;
+
+      final parsed = m['date'] != null ? DateTime.tryParse(m['date'].toString()) : null;
+      if (parsed != null && (latestMaintDate == null || parsed.isAfter(latestMaintDate))) {
+        latestMaintDate = parsed;
+      }
+    }
+
+    // --- DYNAMIC HIGHLIGHTS ---
+    double? momPct;
+    String? momLabel;
+    if (monthlyData.length >= 2) {
+      final curr = (monthlyData[0]['totalSpend'] as num?)?.toDouble() ?? 0.0;
+      final prev = (monthlyData[1]['totalSpend'] as num?)?.toDouble() ?? 0.0;
+      if (prev > 0) {
+        momPct = ((curr - prev) / prev) * 100;
+        momLabel = '${monthlyData[0]['monthYear']} vs ${monthlyData[1]['monthYear']}';
+      }
+    }
+
+    // Weighted avg €/L per station (only show if >= 2 stations)
+    final Map<String, List<double>> stationTotals = {}; // [priceSum, literSum]
+    double? bestCons;
+    String? bestConsDate;
+
+    for (var f in filteredFuel) {
+      final l = (f['liters'] as num?)?.toDouble() ?? 0.0;
+      final d = (f['distance'] as num?)?.toDouble() ?? 0.0;
+      final p = (f['totalPrice'] as num?)?.toDouble() ?? 0.0;
+
+      if (l > 0 && p > 0 && f['stationName'] != null) {
+        final name = f['stationName'].toString();
+        stationTotals.putIfAbsent(name, () => [0.0, 0.0]);
+        stationTotals[name]![0] += p;
+        stationTotals[name]![1] += l;
+      }
       if (l > 0 && d > 0) {
-        cSpots.add(FlSpot(globalXIndex, (l / d) * 100));
-        tempConsumptionDates.add(formattedDate);
-        validGlobalEntry = true;
+        final cons = (l / d) * 100;
+        if (bestCons == null || cons < bestCons) {
+          bestCons = cons;
+          bestConsDate = f['date']?.toString().split(' ').first;
+        }
       }
-      if (l > 0 && p > 0) {
-        pSpots.add(FlSpot(globalXIndex, p / l));
-        tempPriceDates.add(formattedDate);
-        validGlobalEntry = true;
-      }
-      if (validGlobalEntry) {
-        globalXIndex++;
-      }
+    }
+
+    String? cheapestStation;
+    if (stationTotals.length >= 2) {
+      String bestName = '';
+      double bestAvg = double.infinity;
+      stationTotals.forEach((name, sums) {
+        final avg = sums[0] / sums[1];
+        if (avg < bestAvg) {
+          bestAvg = avg;
+          bestName = name;
+        }
+      });
+      cheapestStation = '$bestName (€${bestAvg.toStringAsFixed(2)}/L)';
     }
 
     
@@ -173,6 +399,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgFuelMonthly = 0.0;
     double avgMaintMonthly = 0.0;
     double avgTotalMonthly = 0.0;
+    double _avgDistanceMonthly = 0.0;
+    double _avgLitersMonthly = 0.0;
 
     if (monthlyData.isNotEmpty) {
       double totalFuel = 0.0;
@@ -199,8 +427,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgFuelY = 0.0;
     double avgMaintY = 0.0;
     double avgTotalY = 0.0;
-    double totalCarSpendGlobal = 0.0; 
-    double totalCarIncomeGlobal = 0.0; 
+    double _avgDistanceYearly = 0.0;
+    double _avgLitersYearly = 0.0;
 
     if (yearlyData.isNotEmpty) {
       double totalFuel = 0.0;
@@ -216,8 +444,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         totalLit += (yearData['liters'] as num?)?.toDouble() ?? 0.0;
         
         // Track car purchases and sales globally
-        totalCarSpendGlobal += (yearData['carSpend'] as num?)?.toDouble() ?? 0.0;
-        totalCarIncomeGlobal += (yearData['carIncome'] as num?)?.toDouble() ?? 0.0;
+        totalCarSpend += (yearData['carSpend'] as num?)?.toDouble() ?? 0.0;
+        totalCarIncome += (yearData['carIncome'] as num?)?.toDouble() ?? 0.0;
       }
       
       avgFuelY = totalFuel / yearlyData.length;
@@ -236,7 +464,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       return DateTime.utc(parsed.year, parsed.month, parsed.day); 
     }
 
-    for (var f in allFuelStops) {
+    for (var f in filteredFuel) {
       if (f['date'] != null) {
         final date = normalizeDate(f['date'].toString());
         tempEvents.putIfAbsent(date, () => []);
@@ -244,7 +472,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       }
     }
     
-    for (var m in allMaintStops) {
+    for (var m in filteredMaint) {
       if (m['date'] != null) {
         final date = normalizeDate(m['date'].toString());
         tempEvents.putIfAbsent(date, () => []);
@@ -253,15 +481,41 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
 
     // 5. --- UPDATE THE UI STATE ---
+    if (!mounted) return;
     setState(() {
-      _totalFuelCost = (fuelData['totalFuelCost'] as num?)?.toDouble() ?? 0.0;
-      _totalDistance = (fuelData['totalDistance'] as num?)?.toDouble() ?? 0.0;
-      _totalLiters = (fuelData['totalLiters'] as num?)?.toDouble() ?? 0.0;
-      _totalMaintenanceCost = maintCost;
+      _totalFuelCost = totalFuelCost;
+      _totalDistance = totalDistance;
+      _totalLiters = totalLiters;
+      _totalMaintenanceCost = totalMaintCost;
+
+      _costPerKmSpots = costSpots;
+      _costPerKmDates = tempCostDates;
+
+      _carCostPerKmSpots = tempCarCostSpots;
+      _carConsumptionDates = tempCarCDates;
+      _carPriceDates = tempCarPDates;
+      _carCostPerKmDates = tempCarCostDates;
+
+      _maintByType = tempMaintByType;
+      _fuelByStation = tempFuelByStation;
+
+      _maintCount = filteredMaint.length;
+      _avgMaintCost = filteredMaint.isNotEmpty ? totalMaintCost / filteredMaint.length : 0.0;
+      _daysSinceLastMaint = latestMaintDate != null
+          ? DateTime.now().difference(latestMaintDate).inDays
+          : null;
+      _maintSummaryByType = tempTypeSummary;
+      _maintSummaryByCompany = tempCompanySummary;
+      _momChangePct = momPct;
+      _momLabel = momLabel;
+      _cheapestStationText = cheapestStation;
+      _bestConsumptionText = bestCons != null
+          ? '${bestCons.toStringAsFixed(2)} L/100km (${bestConsDate ?? ''})'
+          : null;
       
       // NEW: Save the calculated car totals to the screen's state!
-      _totalCarSpend = totalCarSpendGlobal;     
-      _totalCarIncome = totalCarIncomeGlobal;   
+      _totalCarSpend = totalCarSpend;
+      _totalCarIncome = totalCarIncome;  
       
       _consumptionSpots = cSpots;
       _priceSpots = pSpots;
@@ -270,7 +524,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       _consumptionDates = tempConsumptionDates;
       _priceDates = tempPriceDates;
       
-      _carStats = carStats;
+      
       _monthlySpendList = monthlyData;
       _yearlySpendList = yearlyData;
       _avgFuelMonthly = avgFuelMonthly;
@@ -287,6 +541,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       _isLoading = false;
     });
   }
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -312,12 +568,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.blue,
             tabs: [
-              Tab(icon: const Icon(Icons.dashboard), text: AppLocalizations.of(context)!.overview),
-              Tab(icon: Icon(Icons.show_chart), text: AppLocalizations.of(context)!.charts),
-              Tab(icon: const Icon(Icons.directions_car), text: AppLocalizations.of(context)!.cars),
-              Tab(icon: const Icon(Icons.calendar_month), text: AppLocalizations.of(context)!.calendar),
+              Tab(icon: const Icon(Icons.dashboard, color: Colors.blue), text: AppLocalizations.of(context)!.overview),
+              Tab(icon: Icon(Icons.show_chart, color: Colors.green), text: AppLocalizations.of(context)!.charts),
+              Tab(icon: const Icon(Icons.directions_car, color: Colors.indigo), text: AppLocalizations.of(context)!.cars),
+              Tab(icon: const Icon(Icons.calendar_month, color: Colors.purple), text: AppLocalizations.of(context)!.calendar),
             ],
           ),
+          _buildCarFilterBar(),
           Expanded(
             child: TabBarView(
               children: [
@@ -358,6 +615,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       _buildListTile('Total Distance', '${(car['totalDistance'] ?? 0).toStringAsFixed(0)} km'),
                       _buildListTile('Total Fuel Spent', '€${(car['totalFuelCost'] ?? 0).toStringAsFixed(2)}'),
                       _buildListTile('Total Maint. Spent', '€${(car['totalMaintenanceCost'] ?? 0).toStringAsFixed(2)}'),
+                      _buildListTile('Maint. Stops', '${car['maintCount'] ?? 0}'),
+                      _buildListTile('Avg. Maint./Stop', '€${((car['avgMaintCost'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}'),
+                      if (car['lastMaintDate'] != null && car['lastMaintDate'].toString().isNotEmpty)
+                        _buildListTile('Last Service', car['lastMaintDate'].toString().split(' ').first),
                       _buildListTile('Total Running Cost', '€${((car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0)).toStringAsFixed(2)}'),
                       const Divider(),
                       
@@ -382,16 +643,25 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       
                       // 2. Use carId instead of car here!
                       _buildMiniChart(
-                        AppLocalizations.of(context)!.chartconsumption, 
-                        _carConsumptionSpots[carId] ?? [], 
-                        _consumptionDates,
-                        Colors.blue
+                        AppLocalizations.of(context)!.chartconsumption,
+                        _carConsumptionSpots[carId] ?? [],
+                        _carConsumptionDates[carId] ?? [],
+                        Colors.blue,
+                        'L/100km',
                       ),
                       _buildMiniChart(
-                        AppLocalizations.of(context)!.chartpriceperliter, 
-                        _carPriceSpots[carId] ?? [], 
-                        _consumptionDates,
-                        Colors.green
+                        AppLocalizations.of(context)!.chartpriceperliter,
+                        _carPriceSpots[carId] ?? [],
+                        _carPriceDates[carId] ?? [],
+                        Colors.green,
+                        '€/L',
+                      ),
+                      _buildMiniChart(
+                        AppLocalizations.of(context)!.costperkm,
+                        _carCostPerKmSpots[carId] ?? [],
+                        _carCostPerKmDates[carId] ?? [],
+                        Colors.purple,
+                        '€/km',
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -415,6 +685,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildHighlightsCard(),
           // --- HIGH LEVEL AGGREGATES ---
           Text(AppLocalizations.of(context)!.totalcosts, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
           const SizedBox(height: 10),
@@ -446,39 +717,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ],
           ),
           const SizedBox(height: 30),
+          _buildMaintenanceBreakdownCard(),
+          const SizedBox(height: 30),
                     // New Split Average Cards
         
-          // --- UPDATED: MONTHLY SPEND HORIZONTAL LIST ---
-          Text(AppLocalizations.of(context)!.monthlyspend, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyfuel, '€${_avgFuelMonthly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
-              const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlymaint, '€${_avgMaintMonthly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
-              const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlytotal, '€${_avgTotalMonthly.toStringAsFixed(2)}', Icons.calendar_month, Colors.teal)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _buildPeriodSpendList(_monthlySpendList, 'monthYear'),
-          const SizedBox(height: 30),
-
-          //Yearly Spend area 
-          Text(AppLocalizations.of(context)!.yearlyspend, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyfuel, '€${_avgFuelYearly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
-              const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlymaint, '€${_avgMaintYearly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
-              const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, '€${_avgTotalYearly.toStringAsFixed(2)}', Icons.calendar_today, Colors.teal)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _buildPeriodSpendList(_yearlySpendList, 'year'),
-          const SizedBox(height: 30),
+          
         ],
       ),
     );
@@ -587,28 +830,390 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
           const SizedBox(height: 20),
+          // --- UPDATED: MONTHLY SPEND HORIZONTAL LIST ---
+          Text(AppLocalizations.of(context)!.monthlyspend, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyfuel, '€${_avgFuelMonthly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlymaint, '€${_avgMaintMonthly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlytotal, '€${_avgTotalMonthly.toStringAsFixed(2)}', Icons.calendar_month, Colors.teal)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildPeriodSpendList(_monthlySpendList, 'monthYear'),
+          const SizedBox(height: 30),
+
+          //Yearly Spend area 
+          Text(AppLocalizations.of(context)!.yearlyspend, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyfuel, '€${_avgFuelYearly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlymaint, '€${_avgMaintYearly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, '€${_avgTotalYearly.toStringAsFixed(2)}', Icons.calendar_today, Colors.teal)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildPeriodSpendList(_yearlySpendList, 'year'),
+          const SizedBox(height: 30),
         ],
       ),
     );
   }
+  List<_PieSlice> _getPieSlices(AppLocalizations l10n) {
+    const palette = [
+      Colors.blue,
+      Colors.orange,
+      Colors.teal,
+      Colors.purple,
+      Colors.green,
+      Colors.pink,
+      Colors.amber,
+    ];
+
+    final List<_PieSlice> slices = [];
+    switch (_selectedPieMetric) {
+      case PieMetric.costSplit:
+        if (_totalFuelCost > 0) slices.add(_PieSlice(l10n.fuel, _totalFuelCost, Colors.blue));
+        if (_totalMaintenanceCost > 0) slices.add(_PieSlice(l10n.maintenance, _totalMaintenanceCost, Colors.orange));
+        if (_totalCarSpend > 0) slices.add(_PieSlice(l10n.carspend, _totalCarSpend, Colors.pink));
+      case PieMetric.byCar:
+        for (int i = 0; i < _carStats.length; i++) {
+          final car = _carStats[i];
+          final spend = ((car['totalFuelCost'] as num?)?.toDouble() ?? 0.0) +
+              ((car['totalMaintenanceCost'] as num?)?.toDouble() ?? 0.0);
+          if (spend > 0) {
+            slices.add(_PieSlice(car['carName'].toString(), spend, palette[i % palette.length]));
+          }
+        }
+      case PieMetric.maintenanceType:
+        final entries = _maintByType.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+        for (int i = 0; i < entries.length; i++) {
+          slices.add(_PieSlice(entries[i].key, entries[i].value, palette[i % palette.length]));
+        }
+      case PieMetric.byStation:
+        final entries = _fuelByStation.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+        for (int i = 0; i < entries.length; i++) {
+          slices.add(_PieSlice(entries[i].key, entries[i].value, palette[i % palette.length]));
+        }
+    }
+    return slices;
+  }
+
+  Widget _buildPieChartCard(List<_PieSlice> allSlices) {
+    final allTotal = allSlices.fold<double>(0.0, (sum, s) => sum + s.value);
+    if (allSlices.isEmpty || allTotal <= 0) {
+      return Card(
+        elevation: 2,
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Center(
+            child: Text(
+              AppLocalizations.of(context)!.nodatayet,
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final visibleSlices =
+        allSlices.where((s) => !_excludedPieLabels.contains(s.label)).toList();
+    final visibleTotal =
+        visibleSlices.fold<double>(0.0, (sum, s) => sum + s.value);
+
+    return Card(
+      elevation: 4,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 200,
+              child: visibleSlices.isEmpty || visibleTotal <= 0
+                  ? Center(
+                      child: Text(
+                        AppLocalizations.of(context)!.nodatayet,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    )
+                  : PieChart(
+                      PieChartData(
+                        sectionsSpace: 2,
+                        centerSpaceRadius: 38,
+                        pieTouchData: PieTouchData(
+                          touchCallback: (event, response) {
+                            setState(() {
+                              if (!event.isInterestedForInteractions ||
+                                  response?.touchedSection == null) {
+                                _touchedPieIndex = -1;
+                                return;
+                              }
+                              _touchedPieIndex =
+                                  response!.touchedSection!.touchedSectionIndex;
+                            });
+                          },
+                        ),
+                        sections: List.generate(visibleSlices.length, (i) {
+                          final s = visibleSlices[i];
+                          final pct = (s.value / visibleTotal) * 100;
+                          final isTouched = i == _touchedPieIndex;
+                          return PieChartSectionData(
+                            color: s.color,
+                            value: s.value,
+                            radius: isTouched ? 58 : 50,
+                            showTitle: pct >= 6,
+                            title: '${pct.toStringAsFixed(0)}%',
+                            titleStyle: TextStyle(
+                              fontSize: isTouched ? 14 : 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: allSlices.map((s) {
+                final isIncluded = !_excludedPieLabels.contains(s.label);
+                final pct = (isIncluded && visibleTotal > 0)
+                    ? (s.value / visibleTotal) * 100
+                    : 0.0;
+                final labelText = isIncluded
+                    ? '${s.label}: €${s.value.toStringAsFixed(0)} (${pct.toStringAsFixed(0)}%)'
+                    : '${s.label}: €${s.value.toStringAsFixed(0)}';
+
+                return FilterChip(
+                  selected: isIncluded,
+                  showCheckmark: false,
+                  avatar: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: isIncluded ? s.color : Colors.grey,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  label: Text(
+                    labelText,
+                    style: TextStyle(
+                      fontSize: 12,
+                      decoration: isIncluded ? null : TextDecoration.lineThrough,
+                    ),
+                  ),
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        _excludedPieLabels.remove(s.label);
+                      } else {
+                        _excludedPieLabels.add(s.label);
+                      }
+                      _touchedPieIndex = -1;
+                    });
+                  },
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHighlightsCard() {
+    final items = <Widget>[];
+
+    if (_momChangePct != null && _momLabel != null) {
+      final isUp = _momChangePct! > 0;
+      items.add(ListTile(
+        dense: true,
+        leading: Icon(
+          isUp ? Icons.trending_up : Icons.trending_down,
+          color: isUp ? Colors.red : Colors.green,
+        ),
+        title: Text('Monthly Spend ($_momLabel)'),
+        trailing: Text(
+          '${isUp ? '+' : ''}${_momChangePct!.toStringAsFixed(0)}%',
+          style: TextStyle(fontWeight: FontWeight.bold, color: isUp ? Colors.red : Colors.green),
+        ),
+      ));
+    }
+    if (_cheapestStationText != null) {
+      items.add(ListTile(
+        dense: true,
+        leading: const Icon(Icons.local_gas_station, color: Colors.teal),
+        title: Text(AppLocalizations.of(context)!.cheapeststation),
+        trailing: Text(_cheapestStationText!, style: const TextStyle(fontWeight: FontWeight.bold)),
+      ));
+    }
+    if (_bestConsumptionText != null) {
+      items.add(ListTile(
+        dense: true,
+        leading: const Icon(Icons.eco, color: Colors.green),
+        title: Text(AppLocalizations.of(context)!.bestconsumption),
+        trailing: Text(_bestConsumptionText!, style: const TextStyle(fontWeight: FontWeight.bold)),
+      ));
+    }
+    if (_daysSinceLastMaint != null) {
+      items.add(ListTile(
+        dense: true,
+        leading: const Icon(Icons.build_circle, color: Colors.orange),
+        title: Text( AppLocalizations.of(context)!.lastmaintenance),
+        trailing: Text('$_daysSinceLastMaint days ago', style: const TextStyle(fontWeight: FontWeight.bold)),
+      ));
+    }
+
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(AppLocalizations.of(context)!.highlights, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+        const SizedBox(height: 8),
+        Card(elevation: 2, child: Column(children: items)),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildMaintenanceBreakdownCard() {
+    if (_maintCount == 0) return const SizedBox.shrink();
+
+    final topTypes = _maintSummaryByType.entries.toList()
+      ..sort((a, b) => b.value.total.compareTo(a.value.total));
+    final topCompanies = _maintSummaryByCompany.entries.toList()
+      ..sort((a, b) => b.value.total.compareTo(a.value.total));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context)!.maintenance,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.orange),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(child: _buildStatCard('Services', '$_maintCount', Icons.build, Colors.orange)),
+            const SizedBox(width: 10),
+            Expanded(child: _buildStatCard('Avg. Service Cost', '€${_avgMaintCost.toStringAsFixed(2)}', Icons.receipt_long, Colors.deepOrange)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Card(
+          elevation: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(AppLocalizations.of(context)!.bytype, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blueGrey)),
+                ...topTypes.map((e) => _buildListTile(
+                      '${e.key} (${e.value.count}x)',
+                      '€${e.value.total.toStringAsFixed(2)}',
+                    )),
+                if (topCompanies.isNotEmpty) ...[
+                  const Divider(),
+                  Text(AppLocalizations.of(context)!.byworkshop, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blueGrey)),
+                  ...topCompanies.map((e) => _buildListTile(
+                        '${e.key} (${e.value.count}x)',
+                        '€${e.value.total.toStringAsFixed(2)}',
+                      )),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 30),
+      ],
+    );
+  }
 
   Widget _buildChartsTab(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    late final String title;
+    late final List<FlSpot> spots;
+    late final List<String> dates;
+    late final Color color;
+    late final String unit;
+
+    switch (_selectedMetric) {
+      case ChartMetric.consumption:
+        title = l10n.chartconsumption;
+        spots = _consumptionSpots;
+        dates = _consumptionDates;
+        color = Colors.blue;
+        unit = 'L/100km';
+      case ChartMetric.pricePerLiter:
+        title = l10n.chartpriceperliter;
+        spots = _priceSpots;
+        dates = _priceDates;
+        color = Colors.green;
+        unit = '€/L';
+      case ChartMetric.costPerKm:
+        title = l10n.costperkm;
+        spots = _costPerKmSpots;
+        dates = _costPerKmDates;
+        color = Colors.purple;
+        unit = '€/km';
+    }
+    final pieSlices = _getPieSlices(l10n);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // --- CHARTS ---
-          Text(AppLocalizations.of(context)!.chartconsumption, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
+          Center(
+            child: SegmentedButton<ChartMetric>(
+              segments: [
+                ButtonSegment(value: ChartMetric.consumption, label: Text('L/100km')),
+                ButtonSegment(value: ChartMetric.pricePerLiter, label: Text('€/L')),
+                ButtonSegment(value: ChartMetric.costPerKm, label: Text('€/km')),
+              ],
+              selected: {_selectedMetric},
+              onSelectionChanged: (selection) {
+                HapticFeedback.lightImpact();
+                setState(() => _selectedMetric = selection.first);
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
           const SizedBox(height: 10),
-          _buildChartCard(_consumptionSpots, _consumptionDates, Colors.blue),
-
-          const SizedBox(height: 30),
-
-          Text(AppLocalizations.of(context)!.chartpriceperliter, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
-          const SizedBox(height: 10),
-          _buildChartCard(_priceSpots, _priceDates, Colors.green),
-
+          _buildChartCard(spots, dates, color, unit),
+          const SizedBox(height: 12),
+          Center(
+            child: SegmentedButton<PieMetric>(
+              segments: [
+                ButtonSegment(value: PieMetric.costSplit, label: Text(l10n.costs)),
+                ButtonSegment(value: PieMetric.byCar, label: Text(l10n.cars)),
+                ButtonSegment(value: PieMetric.maintenanceType, label: Text(l10n.mainttypes)),
+                ButtonSegment(value: PieMetric.byStation, label: Text(l10n.stations)),
+              ],
+              selected: {_selectedPieMetric},
+              onSelectionChanged: (selection) {
+                setState(() {
+                  _selectedPieMetric = selection.first;
+                  _touchedPieIndex = -1;
+                  _excludedPieLabels.clear();
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildPieChartCard(pieSlices),
           const SizedBox(height: 30),
         ],
       ),
@@ -633,6 +1238,66 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ),
     ); // <-- NEW ANIMATION
+  }
+  
+  Widget _buildCarFilterBar() {
+    if (_allCars.isEmpty) return const SizedBox.shrink();
+
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: const Text('Active'),
+              selected: _selectedCarFilter == -1,
+              onSelected: (_) {
+                _selectedCarFilter = -1;
+                _touchedPieIndex = -1;
+                _excludedPieLabels.clear();
+                _recomputeFilteredStats();
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: const Text('All'),
+              selected: _selectedCarFilter == 0,
+              onSelected: (_) {
+                _selectedCarFilter = 0;
+                _touchedPieIndex = -1;
+                _excludedPieLabels.clear();
+                _recomputeFilteredStats();
+              },
+            ),
+          ),
+          ..._allCars.map((car) {
+            final int id = car['id'] as int;
+            final String status = (car['status'] ?? 'Active').toString();
+            final String label = status == 'Active'
+                ? car['carName'].toString()
+                : '${car['carName']} ($status)';
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(label),
+                selected: _selectedCarFilter == id,
+                onSelected: (_) {
+                  _selectedCarFilter = id;
+                  _touchedPieIndex = -1;
+                  _excludedPieLabels.clear();
+                  _recomputeFilteredStats();
+                },
+              ),
+            );
+          }),
+        ],
+      ),
+    );
   }
 
   Widget _buildPeriodSpendList(List<Map<String, dynamic>> items, String periodKey) {
@@ -715,7 +1380,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  Widget _buildChartCard(List<FlSpot> spots, List<String> bottomLabels, Color lineColor) {
+  Widget _buildChartCard(List<FlSpot> spots, List<String> bottomLabels, Color lineColor, String unit) {
   if (spots.isEmpty || spots.length < 2) {
     return Card(
       elevation: 2,
@@ -745,6 +1410,24 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         height: 200,
         child: LineChart(
           LineChartData(
+            lineTouchData: LineTouchData(
+              handleBuiltInTouches: true,
+              touchTooltipData: LineTouchTooltipData(
+                getTooltipColor: (_) => Colors.blueGrey.shade800,
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipItems: (touchedSpots) {
+                  return touchedSpots.map((spot) {
+                    final int idx = spot.x.toInt();
+                    final String date = (idx >= 0 && idx < bottomLabels.length) ? bottomLabels[idx] : '';
+                    return LineTooltipItem(
+                      '$date\n${spot.y.toStringAsFixed(2)} $unit',
+                      const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    );
+                  }).toList();
+                },
+              ),
+            ),
             gridData: const FlGridData(show: false),
             titlesData: FlTitlesData(
               topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -798,14 +1481,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildListTile(String title, String value) {
-    HapticFeedback.mediumImpact();
+    
     return ListTile(
       title: Text(title, style: const TextStyle(fontSize: 14)),
       trailing: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       visualDensity: VisualDensity.compact,
     );
   }
-  Widget _buildMiniChart(String title, List<FlSpot> spots, List<String> bottomLabels, Color color) {
+  Widget _buildMiniChart(String title, List<FlSpot> spots, List<String> bottomLabels, Color color, String unit) {
   if (spots.isEmpty || spots.length < 2) {
     return Card(
       elevation: 2,
@@ -839,6 +1522,24 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           height: 140, // Increased slightly from 120 to fit the dates
           child: LineChart(
             LineChartData(
+              lineTouchData: LineTouchData(
+                handleBuiltInTouches: true,
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipColor: (_) => Colors.blueGrey.shade800,
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  getTooltipItems: (touchedSpots) {
+                    return touchedSpots.map((spot) {
+                      final int idx = spot.x.toInt();
+                      final String date = (idx >= 0 && idx < bottomLabels.length) ? bottomLabels[idx] : '';
+                      return LineTooltipItem(
+                        '$date\n${spot.y.toStringAsFixed(2)} $unit',
+                        const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                      );
+                    }).toList();
+                  },
+                ),
+              ),
               gridData: const FlGridData(show: false),
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -889,5 +1590,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ],
     ),
   );
+  
 }
 }

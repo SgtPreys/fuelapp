@@ -1309,6 +1309,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calendar'**
   String get calendar;
+
+  /// No description provided for @costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get costs;
+
+  /// No description provided for @mainttypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Maint. Types'**
+  String get mainttypes;
+
+  /// No description provided for @highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get highlights;
+
+  /// No description provided for @cheapeststation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest Avg. Station'**
+  String get cheapeststation;
+
+  /// No description provided for @bestconsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Consumption Trip'**
+  String get bestconsumption;
+
+  /// No description provided for @lastmaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Maintenance'**
+  String get lastmaintenance;
+
+  /// No description provided for @bytype.
+  ///
+  /// In en, this message translates to:
+  /// **'By Type'**
+  String get bytype;
+
+  /// No description provided for @byworkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'By Workshop'**
+  String get byworkshop;
 }
 
 class _AppLocalizationsDelegate

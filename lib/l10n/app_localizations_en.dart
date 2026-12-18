@@ -629,4 +629,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendar => 'Calendar';
+
+  @override
+  String get costs => 'Costs';
+
+  @override
+  String get mainttypes => 'Maint. Types';
+
+  @override
+  String get highlights => 'Highlights';
+
+  @override
+  String get cheapeststation => 'Cheapest Avg. Station';
+
+  @override
+  String get bestconsumption => 'Best Consumption Trip';
+
+  @override
+  String get lastmaintenance => 'Last Maintenance';
+
+  @override
+  String get bytype => 'By Type';
+
+  @override
+  String get byworkshop => 'By Workshop';
 }

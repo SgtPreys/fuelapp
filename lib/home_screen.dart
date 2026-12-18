@@ -29,7 +29,7 @@ class HomeScreenState extends State<HomeScreen> {
     final fuel = await DatabaseHelper.instance.getRecentFuelStops();
     final maintenance = await DatabaseHelper.instance.getRecentMaintenanceStops();
     final loadedCars = await DatabaseHelper.instance.getAllCars();
-
+    if (!mounted) return;
     setState(() {
       _recentFuel = fuel;
       _recentMaintenance = maintenance;

@@ -241,9 +241,16 @@
 
   "overview": "Overview",
   "charts": "Charts",
-  "calendar": "Calendar"
+  "calendar": "Calendar",
 
-
+  "costs": "Costs",
+  "mainttypes": "Maint. Types",
+  "highlights": "Highlights",
+  "cheapeststation": "Cheapest Avg. Station",
+  "bestconsumption": "Best Consumption Trip",
+  "lastmaintenance": "Last Maintenance",
+  "bytype": "By Type",
+  "byworkshop": "By Workshop"
 
 
 }

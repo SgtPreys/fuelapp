@@ -585,7 +585,10 @@ class DatabaseHelper {
              (SELECT AVG(totalPrice) FROM fuel_stops WHERE carId = c.id) as avgCostPerStop,
              (SELECT AVG(liters) FROM fuel_stops WHERE carId = c.id) as avgLitersPerStop,
              (SELECT AVG(distance) FROM fuel_stops WHERE carId = c.id) as avgDistancePerStop,
-             (SELECT AVG((liters / distance) * 100) FROM fuel_stops WHERE carId = c.id) as avgConsumption
+             (SELECT AVG((liters / distance) * 100) FROM fuel_stops WHERE carId = c.id) as avgConsumption,
+             (SELECT COUNT(*) FROM maintenance_stops WHERE carId = c.id) as maintCount,
+             (SELECT AVG(totalPrice) FROM maintenance_stops WHERE carId = c.id) as avgMaintCost,
+             (SELECT MAX(date) FROM maintenance_stops WHERE carId = c.id) as lastMaintDate
       FROM cars c
     ''');
   }
