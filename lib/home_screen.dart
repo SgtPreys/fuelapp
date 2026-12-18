@@ -4,6 +4,8 @@ import 'database/database_helper.dart';
 import 'models/fuel_stop.dart';
 import 'package:flutter/services.dart';
 import 'l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+import 'providers/units_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -123,6 +125,7 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }

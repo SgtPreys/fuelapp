@@ -250,7 +250,10 @@
   "bestconsumption": "Best Consumption Trip",
   "lastmaintenance": "Last Maintenance",
   "bytype": "By Type",
-  "byworkshop": "By Workshop"
+  "byworkshop": "By Workshop",
+  "fuelvolumeunit": "Fuel Volume Unit",
+  "currencyunit": "Currency Unit",
+  "distanceunit": "Distance Unit"
 
 
 }

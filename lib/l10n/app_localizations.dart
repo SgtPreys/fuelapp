@@ -1357,6 +1357,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By Workshop'**
   String get byworkshop;
+
+  /// No description provided for @fuelvolumeunit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel Volume Unit'**
+  String get fuelvolumeunit;
+
+  /// No description provided for @currencyunit.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency Unit'**
+  String get currencyunit;
+
+  /// No description provided for @distanceunit.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance Unit'**
+  String get distanceunit;
 }
 
 class _AppLocalizationsDelegate

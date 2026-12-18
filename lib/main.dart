@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'providers/theme_provider.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/language_provider.dart';
+import 'providers/units_provider.dart';
 
 Future<void> main() async {
   // Add this line to ensure the engine is ready for the database!
@@ -26,6 +27,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => LanguageProvider()), // Add this!
+        ChangeNotifierProvider(create: (context) => UnitsProvider()), // Add this!
       ],
       child: const FuelApp(),
     ),

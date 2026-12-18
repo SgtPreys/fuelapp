@@ -653,4 +653,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byworkshop => 'By Workshop';
+
+  @override
+  String get fuelvolumeunit => 'Fuel Volume Unit';
+
+  @override
+  String get currencyunit => 'Currency Unit';
+
+  @override
+  String get distanceunit => 'Distance Unit';
 }

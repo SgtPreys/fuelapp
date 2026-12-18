@@ -232,6 +232,9 @@
   "bestconsumption": "Beste Verbrauchslage",
   "lastmaintenance": "Letzte Wartung",
   "bytype": "Nach Typ",
-  "byworkshop": "Nach Werkstatt"
+  "byworkshop": "Nach Werkstatt",
+  "fuelvolumeunit": "Kraftstoffvolumen-Einheit",
+  "currencyunit": "Währungs-Einheit",
+  "distanceunit": "Distanz-Einheit"
 
 }

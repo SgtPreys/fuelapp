@@ -2,12 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fuelapp/database/database_helper.dart';
-
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import 'package:provider/provider.dart';
 import 'providers/theme_provider.dart';
+import 'providers/units_provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/language_provider.dart';
@@ -119,6 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     // 1. Get access to the provider
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final unitsProvider = Provider.of<UnitsProvider>(context);
     
     // 2. Check if the current mode is dark
     final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
@@ -397,6 +398,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     .setLocale(Locale(newValue));
               }
               }
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.payments_outlined),
+            title: Text(AppLocalizations.of(context)!.currencyunit),
+            trailing: DropdownButton<String>(
+              value: unitsProvider.currencySymbol,
+              underline: const SizedBox(),
+              items: UnitsProvider.supportedCurrencies.map((symbol) {
+                return DropdownMenuItem(value: symbol, child: Text(symbol));
+              }).toList(),
+              onChanged: (String? newValue) {
+                if (newValue != null) {
+                  unitsProvider.setCurrencySymbol(newValue);
+                }
+              },
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.straighten),
+            title: Text(AppLocalizations.of(context)!.distanceunit),
+            trailing: DropdownButton<String>(
+              value: unitsProvider.distanceUnit,
+              underline: const SizedBox(),
+              items: UnitsProvider.supportedDistances.map((unit) {
+                return DropdownMenuItem(value: unit, child: Text(unit));
+              }).toList(),
+              onChanged: (String? newValue) {
+                if (newValue != null) {
+                  unitsProvider.setDistanceUnit(newValue);
+                }
+              },
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.water_drop_outlined),
+            title: Text(AppLocalizations.of(context)!.fuelvolumeunit),
+            trailing: DropdownButton<String>(
+              value: unitsProvider.volumeUnit,
+              underline: const SizedBox(),
+              items: UnitsProvider.supportedVolumes.map((unit) {
+                return DropdownMenuItem(value: unit, child: Text(unit));
+              }).toList(),
+              onChanged: (String? newValue) {
+                if (newValue != null) {
+                  unitsProvider.setVolumeUnit(newValue);
+                }
+              },
             ),
           ),
           const Divider(),

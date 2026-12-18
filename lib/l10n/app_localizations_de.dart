@@ -654,4 +654,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get byworkshop => 'Nach Werkstatt';
+
+  @override
+  String get fuelvolumeunit => 'Kraftstoffvolumen-Einheit';
+
+  @override
+  String get currencyunit => 'Währungs-Einheit';
+
+  @override
+  String get distanceunit => 'Distanz-Einheit';
 }
