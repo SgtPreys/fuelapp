@@ -253,7 +253,11 @@
   "byworkshop": "By Workshop",
   "fuelvolumeunit": "Fuel Volume Unit",
   "currencyunit": "Currency Unit",
-  "distanceunit": "Distance Unit"
+  "distanceunit": "Distance Unit",
+  "avgmonthlydistance": "Avg. Monthly Distance",
+  "avgmonthlyvolume": "Avg. Monthly Consumption",
+  "avgyearlydistance": "Avg. Yearly Distance",
+  "avgyearlyvolume": "Avg. Yearly Consumption"
 
 
 }

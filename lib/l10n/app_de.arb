@@ -235,6 +235,10 @@
   "byworkshop": "Nach Werkstatt",
   "fuelvolumeunit": "Kraftstoffvolumen-Einheit",
   "currencyunit": "Währungs-Einheit",
-  "distanceunit": "Distanz-Einheit"
+  "distanceunit": "Distanz-Einheit",
+  "avgmonthlydistance": "Durchschnittliche Monatliche Distanz",
+  "avgmonthlyvolume": "Durchschnittlicher Monatlicher Verbrauch",
+  "avgyearlydistance": "Durchschnittliche Jährliche Distanz",
+  "avgyearlyvolume": "Durchschnittlicher Jährlicher Verbrauch"
 
 }

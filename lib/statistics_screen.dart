@@ -55,7 +55,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Map<int, List<FlSpot>> _carPriceSpots = {};
   Map<int, List<FlSpot>> _carCostPerKmSpots = {};
 
-  ChartMetric _selectedMetric = ChartMetric.consumption;
+  ChartMetric _selectedMetric = ChartMetric.pricePerLiter;
 
   Map<int, List<String>> _carConsumptionDates = {};
   Map<int, List<String>> _carPriceDates = {};
@@ -399,8 +399,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgFuelMonthly = 0.0;
     double avgMaintMonthly = 0.0;
     double avgTotalMonthly = 0.0;
-    double _avgDistanceMonthly = 0.0;
-    double _avgLitersMonthly = 0.0;
+    _avgDistanceMonthly = 0.0;
+    _avgLitersMonthly = 0.0;
 
     if (monthlyData.isNotEmpty) {
       double totalFuel = 0.0;
@@ -427,8 +427,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgFuelY = 0.0;
     double avgMaintY = 0.0;
     double avgTotalY = 0.0;
-    double _avgDistanceYearly = 0.0;
-    double _avgLitersYearly = 0.0;
+    _avgDistanceYearly = 0.0;
+    _avgLitersYearly = 0.0;
 
     if (yearlyData.isNotEmpty) {
       double totalFuel = 0.0;
@@ -442,10 +442,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         totalMaint += (yearData['maintSpend'] as num?)?.toDouble() ?? 0.0;
         totalDist += (yearData['distance'] as num?)?.toDouble() ?? 0.0;
         totalLit += (yearData['liters'] as num?)?.toDouble() ?? 0.0;
-        
-        // Track car purchases and sales globally
-        totalCarSpend += (yearData['carSpend'] as num?)?.toDouble() ?? 0.0;
-        totalCarIncome += (yearData['carIncome'] as num?)?.toDouble() ?? 0.0;
       }
       
       avgFuelY = totalFuel / yearlyData.length;
@@ -843,6 +839,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ],
           ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlydistance, '${_avgDistanceMonthly.toStringAsFixed(0)} km', Icons.route, Colors.indigo)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyvolume, '${_avgLitersMonthly.toStringAsFixed(1)} L', Icons.water_drop, Colors.lightBlue)),
+            ],
+          ),
+          const SizedBox(height: 10),
           _buildPeriodSpendList(_monthlySpendList, 'monthYear'),
           const SizedBox(height: 30),
 
@@ -856,6 +860,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlymaint, '€${_avgMaintYearly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
               const SizedBox(width: 10),
               Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, '€${_avgTotalYearly.toStringAsFixed(2)}', Icons.calendar_today, Colors.teal)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlydistance, '${_avgDistanceYearly.toStringAsFixed(0)} km', Icons.route, Colors.indigo)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyvolume, '${_avgLitersYearly.toStringAsFixed(1)} L', Icons.water_drop, Colors.lightBlue)),
             ],
           ),
           const SizedBox(height: 10),
@@ -1149,18 +1161,18 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     late final String unit;
 
     switch (_selectedMetric) {
-      case ChartMetric.consumption:
-        title = l10n.chartconsumption;
-        spots = _consumptionSpots;
-        dates = _consumptionDates;
-        color = Colors.blue;
-        unit = 'L/100km';
       case ChartMetric.pricePerLiter:
         title = l10n.chartpriceperliter;
         spots = _priceSpots;
         dates = _priceDates;
         color = Colors.green;
         unit = '€/L';
+      case ChartMetric.consumption:
+        title = l10n.chartconsumption;
+        spots = _consumptionSpots;
+        dates = _consumptionDates;
+        color = Colors.blue;
+        unit = 'L/100km';
       case ChartMetric.costPerKm:
         title = l10n.costperkm;
         spots = _costPerKmSpots;
@@ -1178,8 +1190,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Center(
             child: SegmentedButton<ChartMetric>(
               segments: [
-                ButtonSegment(value: ChartMetric.consumption, label: Text('L/100km')),
                 ButtonSegment(value: ChartMetric.pricePerLiter, label: Text('€/L')),
+                ButtonSegment(value: ChartMetric.consumption, label: Text('L/100km')),
                 ButtonSegment(value: ChartMetric.costPerKm, label: Text('€/km')),
               ],
               selected: {_selectedMetric},

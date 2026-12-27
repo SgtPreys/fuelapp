@@ -663,4 +663,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get distanceunit => 'Distanz-Einheit';
+
+  @override
+  String get avgmonthlydistance => 'Durchschnittliche Monatliche Distanz';
+
+  @override
+  String get avgmonthlyvolume => 'Durchschnittlicher Monatlicher Verbrauch';
+
+  @override
+  String get avgyearlydistance => 'Durchschnittliche Jährliche Distanz';
+
+  @override
+  String get avgyearlyvolume => 'Durchschnittlicher Jährlicher Verbrauch';
 }

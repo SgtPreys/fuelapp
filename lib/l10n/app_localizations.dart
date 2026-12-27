@@ -1375,6 +1375,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distance Unit'**
   String get distanceunit;
+
+  /// No description provided for @avgmonthlydistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. Monthly Distance'**
+  String get avgmonthlydistance;
+
+  /// No description provided for @avgmonthlyvolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. Monthly Consumption'**
+  String get avgmonthlyvolume;
+
+  /// No description provided for @avgyearlydistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. Yearly Distance'**
+  String get avgyearlydistance;
+
+  /// No description provided for @avgyearlyvolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. Yearly Consumption'**
+  String get avgyearlyvolume;
 }
 
 class _AppLocalizationsDelegate
