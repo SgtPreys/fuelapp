@@ -9,6 +9,8 @@ import 'dart:math' as math;
 import 'l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'statistics_avgcardform.dart';
+import 'package:provider/provider.dart';
+import 'providers/units_provider.dart';
 
 enum ChartMetric { consumption, pricePerLiter, costPerKm }
 enum PieMetric { costSplit, byCar, maintenanceType, byStation }
@@ -81,8 +83,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   double? _momChangePct;
   String? _momLabel;
-  String? _cheapestStationText;
-  String? _bestConsumptionText;
+  Set<int> _allowedCarIds = {};
+  String? _cheapestStationName;
+  double? _cheapestStationAvg;
+  double? _bestConsumptionValue;
+  String? _bestConsumptionDate;
+  String? bestName;
+  String? bestAvg;
 
 
   DateTime _focusedDay = DateTime.now();
@@ -379,19 +386,18 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         }
       }
     }
+    
 
-    String? cheapestStation;
+    String? bestName;
+    double? bestAvg;
     if (stationTotals.length >= 2) {
-      String bestName = '';
-      double bestAvg = double.infinity;
       stationTotals.forEach((name, sums) {
         final avg = sums[0] / sums[1];
-        if (avg < bestAvg) {
+        if (bestAvg == null || avg < bestAvg!) {
           bestAvg = avg;
           bestName = name;
         }
       });
-      cheapestStation = '$bestName (€${bestAvg.toStringAsFixed(2)}/L)';
     }
 
     
@@ -504,10 +510,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       _maintSummaryByCompany = tempCompanySummary;
       _momChangePct = momPct;
       _momLabel = momLabel;
-      _cheapestStationText = cheapestStation;
-      _bestConsumptionText = bestCons != null
-          ? '${bestCons.toStringAsFixed(2)} L/100km (${bestConsDate ?? ''})'
-          : null;
+      _allowedCarIds = allowedCarIds;
+      _cheapestStationName = bestName;
+      _cheapestStationAvg = bestAvg;
+      _bestConsumptionValue = bestCons;
+      _bestConsumptionDate = bestConsDate;
       
       // NEW: Save the calculated car totals to the screen's state!
       _totalCarSpend = totalCarSpend;
@@ -542,6 +549,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -587,6 +595,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildPerCarTab(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -607,15 +616,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     
                     title: Text(car['carName'], style: const TextStyle(fontWeight: FontWeight.bold)),
                     children: [
-                      _buildListTile('Total Fuel Consumed', '${(car['totalLiters'] ?? 0).toStringAsFixed(1)} L'),
-                      _buildListTile('Total Distance', '${(car['totalDistance'] ?? 0).toStringAsFixed(0)} km'),
-                      _buildListTile('Total Fuel Spent', '€${(car['totalFuelCost'] ?? 0).toStringAsFixed(2)}'),
-                      _buildListTile('Total Maint. Spent', '€${(car['totalMaintenanceCost'] ?? 0).toStringAsFixed(2)}'),
-                      _buildListTile('Maint. Stops', '${car['maintCount'] ?? 0}'),
-                      _buildListTile('Avg. Maint./Stop', '€${((car['avgMaintCost'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}'),
+                      _buildListTile(AppLocalizations.of(context)!.totalfuelconsumed, units.formatVolume((car['totalLiters'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.totaldistance, units.formatDistance((car['totalDistance'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.totalfuelspent, units.formatCurrency((car['totalFuelCost'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.totalmaintspent, units.formatCurrency((car['totalMaintenanceCost'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.maintstops, '${car['maintCount'] ?? 0}'),
+                      _buildListTile(AppLocalizations.of(context)!.avgmaintstop, units.formatCurrency(((car['avgMaintCost'] as num?)?.toDouble() ?? 0.0) as num)),
                       if (car['lastMaintDate'] != null && car['lastMaintDate'].toString().isNotEmpty)
-                        _buildListTile('Last Service', car['lastMaintDate'].toString().split(' ').first),
-                      _buildListTile('Total Running Cost', '€${((car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0)).toStringAsFixed(2)}'),
+                      _buildListTile(AppLocalizations.of(context)!.lastservice, car['lastMaintDate'].toString().split(' ').first),
+                      _buildListTile(AppLocalizations.of(context)!.totalrunningcost, units.formatCurrency(((car['totalFuelCost'] ?? 0) + (car['totalMaintenanceCost'] ?? 0) + (car['boughtPrice'] ?? 0) - (car['soldPrice'] ?? 0)) as num)),
                       const Divider(),
                       
                       // ADD THIS NEW LINE:
@@ -626,15 +635,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         double totalDist = (car['totalDistance'] ?? 0);
                         double costPerKm = totalDist > 0 ? (totalCost / totalDist) : 0.0;
                         
-                        return _buildListTile('Cost per KM', '€${costPerKm.toStringAsFixed(2)} / km');
+                        return _buildListTile(AppLocalizations.of(context)!.costperkm, '${units.formatCurrency(costPerKm)} / ${units.distanceUnit}');
                       }),
 
                       const Divider(),
-                      _buildListTile('Avg. Price/L', '€${(car['avgPricePerLiter'] ?? 0).toStringAsFixed(2)}'),
-                      _buildListTile('Avg. Cost/Stop', '€${(car['avgCostPerStop'] ?? 0).toStringAsFixed(2)}'),
-                      _buildListTile('Avg. Liters/Stop', '${(car['avgLitersPerStop'] ?? 0).toStringAsFixed(1)} L'),
-                      _buildListTile('Avg. Dist./Stop', '${(car['avgDistancePerStop'] ?? 0).toStringAsFixed(0)} km'),
-                      _buildListTile('Avg. Consumption', '${(car['avgConsumption'] ?? 0).toStringAsFixed(2)} L/100km'),
+                      _buildListTile(AppLocalizations.of(context)!.avgpricel, units.formatCurrency((car['avgPricePerLiter'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.avgcoststop, units.formatCurrency((car['avgCostPerStop'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.avglitersstop, units.formatVolume((car['avgLitersPerStop'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.avgdiststop, units.formatDistance((car['avgDistancePerStop'] ?? 0) as num)),
+                      _buildListTile(AppLocalizations.of(context)!.avgconsumption, '${((car['avgConsumption'] ?? 0) as num).toStringAsFixed(2)} ${units.consumptionUnit}'),
                       const Divider(),
                       
                       // 2. Use carId instead of car here!
@@ -643,21 +652,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         _carConsumptionSpots[carId] ?? [],
                         _carConsumptionDates[carId] ?? [],
                         Colors.blue,
-                        'L/100km',
+                        units.consumptionUnit,
                       ),
                       _buildMiniChart(
                         AppLocalizations.of(context)!.chartpriceperliter,
                         _carPriceSpots[carId] ?? [],
                         _carPriceDates[carId] ?? [],
                         Colors.green,
-                        '€/L',
+                        '${units.currencySymbol}/${units.volumeUnit}',
                       ),
                       _buildMiniChart(
                         AppLocalizations.of(context)!.costperkm,
                         _carCostPerKmSpots[carId] ?? [],
                         _carCostPerKmDates[carId] ?? [],
                         Colors.purple,
-                        '€/km',
+                        '${units.currencySymbol}/${units.distanceUnit}',
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -676,6 +685,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     double avgConsumption,
     double costPerKm,
   ) {
+    final units = Provider.of<UnitsProvider>(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -687,17 +697,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.totalrunningcost, '€${totalRunningCost.toStringAsFixed(2)}', Icons.account_balance_wallet, Colors.teal)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.totalrunningcost, units.formatCurrency(totalRunningCost), Icons.account_balance_wallet, Colors.teal)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.totaldistance, '${_totalDistance.toStringAsFixed(0)} km', Icons.add_road, Colors.indigo)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.totaldistance, units.formatDistance(_totalDistance), Icons.add_road, Colors.indigo)),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.fuelcosts, '€${_totalFuelCost.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.fuelcosts, units.formatCurrency(_totalFuelCost), Icons.ev_station, Colors.blue)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.maintenance, '€${_totalMaintenanceCost.toStringAsFixed(2)}', Icons.build, Colors.orange)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.maintenance, units.formatCurrency(_totalMaintenanceCost), Icons.build, Colors.orange)),
             ],
           ),
 
@@ -707,9 +717,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgconsumption, '${avgConsumption.toStringAsFixed(2)} L/100km', Icons.speed, Colors.green)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgconsumption, '${avgConsumption.toStringAsFixed(2)} ${units.consumptionUnit}', Icons.speed, Colors.green)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.costperkm, '€${costPerKm.toStringAsFixed(2)}', Icons.query_stats, Colors.purple)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.costperkm, units.formatCurrency(costPerKm), Icons.query_stats, Colors.purple)),
             ],
           ),
           const SizedBox(height: 30),
@@ -724,6 +734,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
   
   Widget _buildCalendarTab(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -807,10 +818,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         ),
                         title: Text(isFuel ? AppLocalizations.of(context)!.fuelstop : AppLocalizations.of(context)!.maintenance),
                         subtitle: Text(isFuel 
-                            ? 'Liters: ${(event['liters'] ?? 0).toStringAsFixed(1)} Distance: ${(event['distance'] ?? 0).toStringAsFixed(0)} km\nat ${event['stationName'] ?? 'Station Unknown'}'
+                            ? '${units.formatVolume((event['liters'] ?? 0) as num)} • ${units.formatDistance((event['distance'] ?? 0) as num)}\nat ${event['stationName'] ?? 'Station Unknown'}'
                             : '${event['occurrence'] ?? 'Other'}\nat ${event['companyName'] ?? 'Company Unknown'}'),
                         trailing: Text(
-                          '€${(event['totalPrice'] ?? 0).toStringAsFixed(2)}',
+                          '${units.formatCurrency((event['totalPrice'] ?? 0) as num)}',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                         ),
                       );
@@ -831,19 +842,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyfuel, '€${_avgFuelMonthly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyfuel, units.formatCurrency(_avgFuelMonthly), Icons.ev_station, Colors.blue)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlymaint, '€${_avgMaintMonthly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlymaint, units.formatCurrency(_avgMaintMonthly), Icons.build, Colors.orange)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlytotal, '€${_avgTotalMonthly.toStringAsFixed(2)}', Icons.calendar_month, Colors.teal)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlytotal, units.formatCurrency(_avgTotalMonthly), Icons.calendar_month, Colors.teal)),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlydistance, '${_avgDistanceMonthly.toStringAsFixed(0)} km', Icons.route, Colors.indigo)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlydistance, '${units.formatDistance(_avgDistanceMonthly)}', Icons.route, Colors.indigo)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyvolume, '${_avgLitersMonthly.toStringAsFixed(1)} L', Icons.water_drop, Colors.lightBlue)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgmonthlyvolume, '${units.formatVolume(_avgLitersMonthly)}', Icons.water_drop, Colors.lightBlue)),
             ],
           ),
           const SizedBox(height: 10),
@@ -855,19 +866,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyfuel, '€${_avgFuelYearly.toStringAsFixed(2)}', Icons.ev_station, Colors.blue)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyfuel, units.formatCurrency(_avgFuelYearly), Icons.ev_station, Colors.blue)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlymaint, '€${_avgMaintYearly.toStringAsFixed(2)}', Icons.build, Colors.orange)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlymaint, units.formatCurrency(_avgMaintYearly), Icons.build, Colors.orange)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, '€${_avgTotalYearly.toStringAsFixed(2)}', Icons.calendar_today, Colors.teal)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlytotal, units.formatCurrency(_avgTotalYearly), Icons.calendar_today, Colors.teal)),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlydistance, '${_avgDistanceYearly.toStringAsFixed(0)} km', Icons.route, Colors.indigo)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlydistance, '${units.formatDistance(_avgDistanceYearly)}', Icons.route, Colors.indigo)),
               const SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyvolume, '${_avgLitersYearly.toStringAsFixed(1)} L', Icons.water_drop, Colors.lightBlue)),
+              Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgyearlyvolume, '${units.formatVolume(_avgLitersYearly)}', Icons.water_drop, Colors.lightBlue)),
             ],
           ),
           const SizedBox(height: 10),
@@ -897,6 +908,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       case PieMetric.byCar:
         for (int i = 0; i < _carStats.length; i++) {
           final car = _carStats[i];
+          if (!_allowedCarIds.contains(car['id'] ?? car['carId'])) continue;
           final spend = ((car['totalFuelCost'] as num?)?.toDouble() ?? 0.0) +
               ((car['totalMaintenanceCost'] as num?)?.toDouble() ?? 0.0);
           if (spend > 0) {
@@ -918,6 +930,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildPieChartCard(List<_PieSlice> allSlices) {
+    final units = Provider.of<UnitsProvider>(context);
     final allTotal = allSlices.fold<double>(0.0, (sum, s) => sum + s.value);
     if (allSlices.isEmpty || allTotal <= 0) {
       return Card(
@@ -1001,9 +1014,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 final pct = (isIncluded && visibleTotal > 0)
                     ? (s.value / visibleTotal) * 100
                     : 0.0;
+                final formattedVal = units.formatCurrency(s.value, decimals: 0);
                 final labelText = isIncluded
-                    ? '${s.label}: €${s.value.toStringAsFixed(0)} (${pct.toStringAsFixed(0)}%)'
-                    : '${s.label}: €${s.value.toStringAsFixed(0)}';
+                    ? '${s.label}: $formattedVal (${pct.toStringAsFixed(0)}%)'
+                    : '${s.label}: $formattedVal';
 
                 return FilterChip(
                   selected: isIncluded,
@@ -1043,6 +1057,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildHighlightsCard() {
+    final units = Provider.of<UnitsProvider>(context);
+    
     final items = <Widget>[];
 
     if (_momChangePct != null && _momLabel != null) {
@@ -1060,20 +1076,26 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ));
     }
-    if (_cheapestStationText != null) {
+    if (_cheapestStationName != null && _cheapestStationAvg != null) {
       items.add(ListTile(
         dense: true,
         leading: const Icon(Icons.local_gas_station, color: Colors.teal),
         title: Text(AppLocalizations.of(context)!.cheapeststation),
-        trailing: Text(_cheapestStationText!, style: const TextStyle(fontWeight: FontWeight.bold)),
+        trailing: Text(
+          '$_cheapestStationName (${units.formatCurrency(_cheapestStationAvg!)}/${units.volumeUnit})',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ));
     }
-    if (_bestConsumptionText != null) {
+    if (_bestConsumptionValue != null) {
       items.add(ListTile(
         dense: true,
         leading: const Icon(Icons.eco, color: Colors.green),
         title: Text(AppLocalizations.of(context)!.bestconsumption),
-        trailing: Text(_bestConsumptionText!, style: const TextStyle(fontWeight: FontWeight.bold)),
+        trailing: Text(
+          '${_bestConsumptionValue!.toStringAsFixed(2)} ${units.consumptionUnit} (${_bestConsumptionDate ?? ''})',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ));
     }
     if (_daysSinceLastMaint != null) {
@@ -1099,6 +1121,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildMaintenanceBreakdownCard() {
+    final units = Provider.of<UnitsProvider>(context);
     if (_maintCount == 0) return const SizedBox.shrink();
 
     final topTypes = _maintSummaryByType.entries.toList()
@@ -1116,9 +1139,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: _buildStatCard('Services', '$_maintCount', Icons.build, Colors.orange)),
+            Expanded(child: _buildStatCard(AppLocalizations.of(context)!.maintstops, '$_maintCount', Icons.build, Colors.orange)),
             const SizedBox(width: 10),
-            Expanded(child: _buildStatCard('Avg. Service Cost', '€${_avgMaintCost.toStringAsFixed(2)}', Icons.receipt_long, Colors.deepOrange)),
+            Expanded(child: _buildStatCard(AppLocalizations.of(context)!.avgservicecost, units.formatCurrency(_avgMaintCost), Icons.receipt_long, Colors.deepOrange)),
           ],
         ),
         const SizedBox(height: 10),
@@ -1132,14 +1155,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 Text(AppLocalizations.of(context)!.bytype, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blueGrey)),
                 ...topTypes.map((e) => _buildListTile(
                       '${e.key} (${e.value.count}x)',
-                      '€${e.value.total.toStringAsFixed(2)}',
+                      units.formatCurrency(e.value.total),
                     )),
                 if (topCompanies.isNotEmpty) ...[
                   const Divider(),
                   Text(AppLocalizations.of(context)!.byworkshop, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blueGrey)),
                   ...topCompanies.map((e) => _buildListTile(
                         '${e.key} (${e.value.count}x)',
-                        '€${e.value.total.toStringAsFixed(2)}',
+                        units.formatCurrency(e.value.total),
                       )),
                 ],
               ],
@@ -1152,6 +1175,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildChartsTab(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     final l10n = AppLocalizations.of(context)!;
 
     late final String title;
@@ -1166,19 +1190,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         spots = _priceSpots;
         dates = _priceDates;
         color = Colors.green;
-        unit = '€/L';
+        unit = '${units.currencySymbol}/${units.volumeUnit}';
       case ChartMetric.consumption:
         title = l10n.chartconsumption;
         spots = _consumptionSpots;
         dates = _consumptionDates;
         color = Colors.blue;
-        unit = 'L/100km';
+        unit = units.consumptionUnit;
       case ChartMetric.costPerKm:
         title = l10n.costperkm;
         spots = _costPerKmSpots;
         dates = _costPerKmDates;
         color = Colors.purple;
-        unit = '€/km';
+        unit = '${units.currencySymbol}/${units.distanceUnit}';
     }
     final pieSlices = _getPieSlices(l10n);
 
@@ -1190,9 +1214,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Center(
             child: SegmentedButton<ChartMetric>(
               segments: [
-                ButtonSegment(value: ChartMetric.pricePerLiter, label: Text('€/L')),
-                ButtonSegment(value: ChartMetric.consumption, label: Text('L/100km')),
-                ButtonSegment(value: ChartMetric.costPerKm, label: Text('€/km')),
+                ButtonSegment(value: ChartMetric.pricePerLiter, label: Text('${units.currencySymbol}/${units.volumeUnit}')),
+                ButtonSegment(value: ChartMetric.consumption, label: Text(units.consumptionUnit)),
+                ButtonSegment(value: ChartMetric.costPerKm, label: Text('${units.currencySymbol}/${units.distanceUnit}')),
               ],
               selected: {_selectedMetric},
               onSelectionChanged: (selection) {
@@ -1313,6 +1337,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildPeriodSpendList(List<Map<String, dynamic>> items, String periodKey) {
+    final units = Provider.of<UnitsProvider>(context);
     if (items.isEmpty) {
       return Text(AppLocalizations.of(context)!.nodatayet, style: const TextStyle(color: Colors.grey));
     }
@@ -1376,11 +1401,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     children: [
                       Text(periodLabel, style: const TextStyle(fontSize: 14, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
-                      Text('Fuel: €${fuel.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.blue)),
+                      Text('Fuel: ${units.formatCurrency(fuel)}', style: const TextStyle(fontSize: 13, color: Colors.blue)),
                       const SizedBox(height: 2),
-                      Text('Maint: €${maint.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: Colors.orange)),
+                      Text('Maint: ${units.formatCurrency(maint)}', style: const TextStyle(fontSize: 13, color: Colors.orange)),
                       const Divider(height: 8),
-                      Text('Total: €${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal)),
+                      Text('Total: ${units.formatCurrency(total)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal)),
                     ],
                   ),
                 ),

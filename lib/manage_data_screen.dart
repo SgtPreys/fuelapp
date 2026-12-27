@@ -14,6 +14,8 @@ import 'models/maintenance_stop.dart'; // NEW
 import 'package:flutter/services.dart';
 //import 'package:simple_rich_text/simple_rich_text.dart';
 import 'l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+import 'providers/units_provider.dart';
 
 class ManageDataScreen extends StatefulWidget {
   const ManageDataScreen({super.key});
@@ -106,6 +108,7 @@ class ManageDataScreenState extends State<ManageDataScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final units = Provider.of<UnitsProvider>(context);
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -180,84 +183,26 @@ class ManageDataScreenState extends State<ManageDataScreen> {
 
                           final fuelObj = FuelStop.fromMap(fuelStop);
                                 String consumptionStr = fuelObj.consumption != null 
-                                    ? '${fuelObj.consumption!.toStringAsFixed(2)} L/100km' 
-                                    : '0.00 L/100km';
-                                String priceLStr = fuelObj.pricePerLiter != null 
-                                    ? '${fuelObj.pricePerLiter!.toStringAsFixed(2)} €/L' 
-                                    : '0.00 €/L';
-                                // return Dismissible(
-                                //   // 1. UNIQUE KEY: Uses the ID of the fuel stop so Flutter doesn't get confused
-                                //   key: ValueKey(fuelStop['id']),
-                                  
-                                //   // 2. SWIPE DIRECTION: Only allow swiping from right to left
-                                //   direction: DismissDirection.endToStart,
-                                  
-                                //   // 3. BACKGROUND: The red trash can that reveals when swiping
-                                //   background: Container(
-                                //     color: Colors.red,
-                                //     alignment: Alignment.centerRight,
-                                //     padding: const EdgeInsets.only(right: 20.0),
-                                //     child: const Icon(Icons.delete, color: Colors.white, size: 28),
-                                //   ),
-                                  
-                                //   // 4. ACTION: What happens when the swipe is completed
-                                //   onDismissed: (direction) async {
-                                //     // Delete the record from your SQLite database
-                                //     await DatabaseHelper.instance.deleteFuelStop(fuelStop['id']);
-                                    
-                                //     // Trigger a refresh so the lists update immediately
-                                //     refreshData();
-                                    
-                                //     // Show a quick little confirmation banner at the bottom
-                                //     ScaffoldMessenger.of(context).showSnackBar(
-                                //       const SnackBar(
-                                //         content: Text('Fuel stop deleted'),
-                                //         behavior: SnackBarBehavior.floating, // Makes it look clean and modern
-                                //       ),
-                                //     );
-                                //   },
-                                  
-                                //   // 5. YOUR ORIGINAL UI: Your existing ListTile goes here untouched!
-                                //   child: ListTile(
-                                //     leading: const Icon(Icons.ev_station, color: Colors.blue),
-                                //     title: Text('${fuelStop['carName']} at ${fuelStop['stationName'] ?? AppLocalizations.of(context)!.unknownstation}'),
-                                //     subtitle: Builder(
-                                //       builder: (context) {
-                                //         return Text(
-                                //           'Date: ${fuelStop['date']} ${fuelStop['distance'] != null ? '\nDistance: ${fuelStop['distance']} km' : ''} ${fuelStop['liters'] != null ? '• Liters: ${fuelStop['liters']}' : ''}\n$consumptionStr • $priceLStr• ${localCostPerKm.toStringAsFixed(2)} €/km'
-                                //         );
-                                //       }
-                                //     ),
-                                //     isThreeLine: true,
-                                //     trailing: Text(
-                                //       fuelStop['totalPrice'] != null ? '€${fuelStop['totalPrice']}\n$consumptionStr' : '',
-                                //       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
-                                //     ),
-                                //     onTap: () async {
-                                //       HapticFeedback.lightImpact(); // <-- NEW HAPTIC BUMP
-                                //       final selectedFuel = FuelStop.fromMap(fuelStop);
-                                //       final result = await showModalBottomSheet(
-                                //         context: context,
-                                //         isScrollControlled: true,
-                                //         builder: (context) => FuelForm(existingFuelStop: selectedFuel),
-                                //       );
-                                //       if (result == true) refreshData();
-                                //     },
-                                //   ),
-                                // );
+                                    ? '${fuelObj.consumption!.toStringAsFixed(2)} ${units.consumptionUnit}' 
+                                    : '0.00 ${units.consumptionUnit}';
+                                String priceLStr = fuelObj.pricePerLiter != null
+                                    ? '${units.formatCurrency(fuelObj.pricePerLiter!)}/${units.volumeUnit}'
+                                    : '${units.formatCurrency(0)}/${units.volumeUnit}';
+                                
                           return ListTile(
                             leading: const Icon(Icons.ev_station, color: Colors.blue),
                             title: Text('${fuelStop['carName']} at ${fuelStop['stationName'] ?? AppLocalizations.of(context)!.unknownstation}'),
-                            subtitle: Builder(
-                              builder: (context) {
-                                return Text(
-                                  'Date: ${fuelStop['date']} ${fuelStop['distance'] != null ? '\nDistance: ${fuelStop['distance']} km' : ''} ${fuelStop['liters'] != null ? '• Liters: ${fuelStop['liters']}' : ''}\n$consumptionStr • $priceLStr• ${localCostPerKm.toStringAsFixed(2)} €/km'
-                                );
-                              }
+                            subtitle: Text(
+                              'Date: ${fuelStop['date']}'
+                              '${fuelStop['distance'] != null ? '\nDistance: ${units.formatDistance(fuelStop['distance'] as num)}' : ''}'
+                              '${fuelStop['liters'] != null ? ' • ${units.formatVolume(fuelStop['liters'] as num, decimals: 2)}' : ''}'
+                              '\n$consumptionStr • $priceLStr • ${units.formatCurrency(localCostPerKm)}/${units.distanceUnit}',
                             ),
                             isThreeLine: true,
                             trailing: Text(
-                              fuelStop['totalPrice'] != null ? '€${fuelStop['totalPrice']}\n$consumptionStr' : '',
+                              fuelStop['totalPrice'] != null
+                                  ? '${units.formatCurrency(fuelStop['totalPrice'] as num)}\n$consumptionStr'
+                                  : '',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
                             ),
                             onTap: () async {
@@ -271,18 +216,7 @@ class ManageDataScreenState extends State<ManageDataScreen> {
                               if (result == true) refreshData();
                             },
                           );
-                          // .animate(
-                          //   effects: [
-                          //     FadeEffect(duration: 250.ms, curve: Curves.easeOut),
-                          //     SlideEffect(
-                          //       begin: const Offset(0, 0.2), // Slide up slightly from the bottom
-                          //       end: Offset.zero,
-                          //       duration: 250.ms,
-                          //       curve: Curves.easeOut,
-                          //     ),
-                          //   ],
-                            
-                          // );
+                          
                         },
                       ),
 
@@ -301,7 +235,10 @@ class ManageDataScreenState extends State<ManageDataScreen> {
                             title: Text('${maintStop['occurrence']}'),
                             subtitle: Text('${maintStop['carName']} at ${maintStop['companyName']}\n${infoText}\nDate: ${maintStop['date']}'),
                             isThreeLine: true,
-                            trailing: Text(maintStop['totalPrice'] != null ? '€${maintStop['totalPrice']}' : '',
+                            trailing: Text(
+                              maintStop['totalPrice'] != null
+                                  ? units.formatCurrency(maintStop['totalPrice'] as num)
+                                  : '',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange),
                             ),
                             onTap: () async {
@@ -336,7 +273,7 @@ class ManageDataScreenState extends State<ManageDataScreen> {
                             title: Text(station['name']),
                             subtitle: Text('$displayLocation\n${infoText}'),
                             isThreeLine: true,
-                            trailing: Text('Total Spent:\n${station['totalSpent'] != null ? '€${(station['totalSpent'] as num).toStringAsFixed(2)}' : '€0.00'}',
+                            trailing: Text('Total Spent:\n${station['totalSpent'] != null ? units.formatCurrency(station['totalSpent'] as num) : units.formatCurrency(0)}',
                               style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.teal, fontSize: 15),
                             ),
                             onTap: () async {
@@ -380,7 +317,7 @@ class ManageDataScreenState extends State<ManageDataScreen> {
                             title: Text(company['name']),
                             subtitle: Text('$displayLocation\n$displayContact\n$displayTelephone\n${infoText}'),
                             isThreeLine: true,
-                            trailing: Text('Total Spent:\n${company['totalSpent'] != null ? '€${(company['totalSpent'] as num).toStringAsFixed(2)}' : '€0.00'}',
+                            trailing: Text('Total Spent:\n${company['totalSpent'] != null ? units.formatCurrency(company['totalSpent'] as num) : units.formatCurrency(0)}',
                               style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.purple, fontSize: 15),
                             ),
                             onTap: () async {
@@ -412,11 +349,13 @@ class ManageDataScreenState extends State<ManageDataScreen> {
                             title: Text(carMap['carName']),
                             subtitle: Text(
                               '$displayManufacturer\n'
-                              'Distance: ${carMap['totalDistance'] != null ? '${(carMap['totalDistance'] as num).toStringAsFixed(0)} km' : '0 km'} \n'
-                              'Status: ${carMap['status'] ?? 'Unknown'}\n''${carMap['status'] != 'Sold' ? 'Next TÜV: ${carMap['nextTuev'] ?? 'Not set'}' : ''}'
+                              'Distance: ${units.formatDistance((carMap['totalDistance'] as num?) ?? 0)} \n'
+                              'Status: ${carMap['status'] ?? 'Unknown'}\n'
+                              '${carMap['status'] != 'Sold' ? 'Next TÜV: ${carMap['nextTuev'] ?? 'Not set'}' : ''}',
                             ),
                             isThreeLine: true,
-                            trailing: Text('Total Spent:\n${carMap['totalSpent'] != null ? '€${(carMap['totalSpent'] as num).toStringAsFixed(2)}' : '€0.00'}',
+                            trailing: Text(
+                              'Total Spent:\n${units.formatCurrency((carMap['totalSpent'] as num?) ?? 0)}',
                               style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.indigo, fontSize: 15),
                             ),
                             onTap: () async {

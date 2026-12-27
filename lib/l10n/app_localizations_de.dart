@@ -83,13 +83,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nostationsavailable => 'Noch keine Tankstelle verfügbar.';
 
   @override
-  String get drivendistance => 'Gefahrene Strecke (km)';
+  String get drivendistance => 'Gefahrene Strecke';
 
   @override
   String get liters => 'Liter';
 
   @override
-  String get price => 'Gesamtpreis (€)';
+  String get price => 'Gesamtpreis';
 
   @override
   String get dateandtime => 'Datum & Uhrzeit*';
@@ -279,10 +279,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get performancepervehicle => 'Leistung pro Fahrzeug';
 
   @override
-  String get chartconsumption => 'Verbrauch (L/100km)';
+  String get chartconsumption => 'Verbrauch';
 
   @override
-  String get chartpriceperliter => 'Preis pro Liter (€/L)';
+  String get chartpriceperliter => 'Preis pro Volumeneinheit';
 
   @override
   String get totalcosts => 'Gesamtkosten';
@@ -294,7 +294,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get totaldistance => 'Gesamtdistanz';
 
   @override
-  String get fuelcosts => 'Karftstoff';
+  String get fuelcosts => 'Kraftstoff';
 
   @override
   String get efficiencyandaverages => 'Effizienz & Durchschnittswerte';
@@ -303,7 +303,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get avgconsumption => 'Durchschnittsverbrauch';
 
   @override
-  String get costperkm => 'Kosten pro km';
+  String get costperkm => 'Kosten pro Distanz-Einheit';
 
   @override
   String get monthlyspend => 'Monatliche Ausgaben';
@@ -596,7 +596,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get efficiency => 'Effizienz';
 
   @override
-  String get priceperliter => 'Preis pro Liter';
+  String get priceperliter => 'Preis pro Volumeneinheit';
 
   @override
   String get carspend => 'Fahrzeugausgaben';
@@ -675,4 +675,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get avgyearlyvolume => 'Durchschnittlicher Jährlicher Verbrauch';
+
+  @override
+  String get changeunit => 'Einheit ändern';
+
+  @override
+  String get change => 'Ändern';
+
+  @override
+  String get changeunittext =>
+      'Das Ändern von Einheiten aktualisiert nur das angezeigte Symbol/einheit—bestehende Werte werden NICHT konvertiert oder neu berechnet.\n\nEs ist am besten, diese einmal während der Anfangsinstallation festzulegen.';
+
+  @override
+  String get totalfuelconsumed => 'Gesamter Verbrauch';
+
+  @override
+  String get totalfuelspent => 'Gesamte Treibstoffkosten';
+
+  @override
+  String get totalmaintspent => 'Gesamte Wartungskosten';
+
+  @override
+  String get maintstops => 'Wartungsstopps';
+
+  @override
+  String get avgmaintstop => 'Durchschnittliche Wartungskosten';
+
+  @override
+  String get lastservice => 'Letzte Wartung';
+
+  @override
+  String get avgpricel => 'Durchschnittlicher Preis pro Volumeneinheit';
+
+  @override
+  String get avgcoststop => 'Durchschnittliche Kosten pro Stop';
+
+  @override
+  String get avglitersstop => 'Durchschnittliche Volumeneinheiten pro Stop';
+
+  @override
+  String get avgdiststop => 'Durchschnittliche Distanz pro Stop';
+
+  @override
+  String get avgservicecost => 'Durchschnittliche Wartungskosten';
 }

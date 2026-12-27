@@ -29,9 +29,9 @@
   "nocarsavailable": "No cars Available - Add one first!",
   "selectstation": "Select Gas Station",
   "nostationsavailable": "No Stations Available - Add one first!",
-  "drivendistance": "Driven Distance (km)",
-  "liters": "Liters",
-  "price": "Total Price (€)",
+  "drivendistance": "Driven Distance",
+  "liters": "Volume",
+  "price": "Total Price",
   "dateandtime": "Date & Time*",
 
   "additionalinfo": "Additional Info",
@@ -102,15 +102,15 @@
 
   
   "performancepervehicle": "Performance per Vehicle",
-  "chartconsumption": "Consumption (L/100km)",
-  "chartpriceperliter": "Price per Liter (€/L)",
+  "chartconsumption": "Consumption",
+  "chartpriceperliter": "Price per Volume Unit",
   "totalcosts": "Total Costs",
   "totalrunningcost": "Total Running Cost", 
   "totaldistance": "Total Distance",
   "fuelcosts": "Fuel Costs",
   "efficiencyandaverages": "Efficiency & Averages",
   "avgconsumption": "Avg. Consumption",
-  "costperkm": "Cost per km",
+  "costperkm": "Cost per Distance Unit",
   "monthlyspend": "Monthly Spend",
   "avgmonthlyfuel": "Avg. Monthly \nFuel",
   "avgmonthlymaint": "Avg. Monthly \nMaint.",
@@ -227,7 +227,7 @@
   "distance": "Distance",
   "fuelvalue": "Fuel Value",
   "efficiency": "Efficiency",
-  "priceperliter": "Price per Liter",
+  "priceperliter": "Price per Volume Unit",
   "carspend": "Car Spend",
   "carincome": "Car Income",
   "releasenotes": "Release Notes",
@@ -257,7 +257,21 @@
   "avgmonthlydistance": "Avg. Monthly Distance",
   "avgmonthlyvolume": "Avg. Monthly Consumption",
   "avgyearlydistance": "Avg. Yearly Distance",
-  "avgyearlyvolume": "Avg. Yearly Consumption"
-
+  "avgyearlyvolume": "Avg. Yearly Consumption",
+  "changeunit": "Change Unit",
+  "change": "Change",
+  "changeunittext": "Changing units only updates the displayed symbol/unit—existing values are NOT converted or recalculated.\n\nIt is best to set these once during initial setup.",
+  "totalfuelconsumed": "Total Fuel Consumed",
+  "totalfuelspent": "Total Fuel Spent",
+  "totalmaintspent": "Total Maintenance Spent",
+  "maintstops": "Maintenance Stops",
+  "avgmaintstop": "Average Maintenance Cost",
+  "lastservice": "Last Service",
+  "avgpricel": "Average Price per Volume Unit",
+  "avgcoststop": "Average Cost per Stop",
+  "avglitersstop": "Average Volume Units per Stop",
+  "avgdiststop": "Average Distance per Stop",
+  "avgservicecost": "Average Service Cost"
+  
 
 }

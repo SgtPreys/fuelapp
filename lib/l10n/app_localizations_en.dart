@@ -83,13 +83,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nostationsavailable => 'No Stations Available - Add one first!';
 
   @override
-  String get drivendistance => 'Driven Distance (km)';
+  String get drivendistance => 'Driven Distance';
 
   @override
-  String get liters => 'Liters';
+  String get liters => 'Volume';
 
   @override
-  String get price => 'Total Price (€)';
+  String get price => 'Total Price';
 
   @override
   String get dateandtime => 'Date & Time*';
@@ -280,10 +280,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get performancepervehicle => 'Performance per Vehicle';
 
   @override
-  String get chartconsumption => 'Consumption (L/100km)';
+  String get chartconsumption => 'Consumption';
 
   @override
-  String get chartpriceperliter => 'Price per Liter (€/L)';
+  String get chartpriceperliter => 'Price per Volume Unit';
 
   @override
   String get totalcosts => 'Total Costs';
@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avgconsumption => 'Avg. Consumption';
 
   @override
-  String get costperkm => 'Cost per km';
+  String get costperkm => 'Cost per Distance Unit';
 
   @override
   String get monthlyspend => 'Monthly Spend';
@@ -595,7 +595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get efficiency => 'Efficiency';
 
   @override
-  String get priceperliter => 'Price per Liter';
+  String get priceperliter => 'Price per Volume Unit';
 
   @override
   String get carspend => 'Car Spend';
@@ -674,4 +674,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avgyearlyvolume => 'Avg. Yearly Consumption';
+
+  @override
+  String get changeunit => 'Change Unit';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get changeunittext =>
+      'Changing units only updates the displayed symbol/unit—existing values are NOT converted or recalculated.\n\nIt is best to set these once during initial setup.';
+
+  @override
+  String get totalfuelconsumed => 'Total Fuel Consumed';
+
+  @override
+  String get totalfuelspent => 'Total Fuel Spent';
+
+  @override
+  String get totalmaintspent => 'Total Maintenance Spent';
+
+  @override
+  String get maintstops => 'Maintenance Stops';
+
+  @override
+  String get avgmaintstop => 'Average Maintenance Cost';
+
+  @override
+  String get lastservice => 'Last Service';
+
+  @override
+  String get avgpricel => 'Average Price per Volume Unit';
+
+  @override
+  String get avgcoststop => 'Average Cost per Stop';
+
+  @override
+  String get avglitersstop => 'Average Volume Units per Stop';
+
+  @override
+  String get avgdiststop => 'Average Distance per Stop';
+
+  @override
+  String get avgservicecost => 'Average Service Cost';
 }

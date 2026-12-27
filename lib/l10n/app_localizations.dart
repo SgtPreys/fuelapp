@@ -245,19 +245,19 @@ abstract class AppLocalizations {
   /// No description provided for @drivendistance.
   ///
   /// In en, this message translates to:
-  /// **'Driven Distance (km)'**
+  /// **'Driven Distance'**
   String get drivendistance;
 
   /// No description provided for @liters.
   ///
   /// In en, this message translates to:
-  /// **'Liters'**
+  /// **'Volume'**
   String get liters;
 
   /// No description provided for @price.
   ///
   /// In en, this message translates to:
-  /// **'Total Price (€)'**
+  /// **'Total Price'**
   String get price;
 
   /// No description provided for @dateandtime.
@@ -629,13 +629,13 @@ abstract class AppLocalizations {
   /// No description provided for @chartconsumption.
   ///
   /// In en, this message translates to:
-  /// **'Consumption (L/100km)'**
+  /// **'Consumption'**
   String get chartconsumption;
 
   /// No description provided for @chartpriceperliter.
   ///
   /// In en, this message translates to:
-  /// **'Price per Liter (€/L)'**
+  /// **'Price per Volume Unit'**
   String get chartpriceperliter;
 
   /// No description provided for @totalcosts.
@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @costperkm.
   ///
   /// In en, this message translates to:
-  /// **'Cost per km'**
+  /// **'Cost per Distance Unit'**
   String get costperkm;
 
   /// No description provided for @monthlyspend.
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceperliter.
   ///
   /// In en, this message translates to:
-  /// **'Price per Liter'**
+  /// **'Price per Volume Unit'**
   String get priceperliter;
 
   /// No description provided for @carspend.
@@ -1399,6 +1399,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Avg. Yearly Consumption'**
   String get avgyearlyvolume;
+
+  /// No description provided for @changeunit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Unit'**
+  String get changeunit;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @changeunittext.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing units only updates the displayed symbol/unit—existing values are NOT converted or recalculated.\n\nIt is best to set these once during initial setup.'**
+  String get changeunittext;
+
+  /// No description provided for @totalfuelconsumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Fuel Consumed'**
+  String get totalfuelconsumed;
+
+  /// No description provided for @totalfuelspent.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Fuel Spent'**
+  String get totalfuelspent;
+
+  /// No description provided for @totalmaintspent.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Maintenance Spent'**
+  String get totalmaintspent;
+
+  /// No description provided for @maintstops.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance Stops'**
+  String get maintstops;
+
+  /// No description provided for @avgmaintstop.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Maintenance Cost'**
+  String get avgmaintstop;
+
+  /// No description provided for @lastservice.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Service'**
+  String get lastservice;
+
+  /// No description provided for @avgpricel.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Price per Volume Unit'**
+  String get avgpricel;
+
+  /// No description provided for @avgcoststop.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Cost per Stop'**
+  String get avgcoststop;
+
+  /// No description provided for @avglitersstop.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Volume Units per Stop'**
+  String get avglitersstop;
+
+  /// No description provided for @avgdiststop.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Distance per Stop'**
+  String get avgdiststop;
+
+  /// No description provided for @avgservicecost.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Service Cost'**
+  String get avgservicecost;
 }
 
 class _AppLocalizationsDelegate

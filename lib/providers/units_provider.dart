@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UnitsProvider with ChangeNotifier {
-  static const List<String> supportedCurrencies = ['€', r'$', '£', 'CHF', 'Kč'];
+  static const List<String> supportedCurrencies = ['€', r'$', '£', 'CHF', 'Kč', 'INR'];
   static const List<String> supportedDistances = ['km', 'mi'];
   static const List<String> supportedVolumes = ['L', 'gal'];
 

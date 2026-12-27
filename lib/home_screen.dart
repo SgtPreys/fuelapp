@@ -170,12 +170,12 @@ class HomeScreenState extends State<HomeScreen> {
 
                 final fuelObj = FuelStop.fromMap(stop); // Use our model!
                         String consumptionStr = fuelObj.consumption != null 
-                            ? '${fuelObj.consumption!.toStringAsFixed(2)} L/100km' 
-                            : '0.00 L/100km';
+                            ? '${fuelObj.consumption!.toStringAsFixed(2)} ${units.consumptionUnit}' 
+                            : '0.00 ${units.consumptionUnit}';
                             
                         String priceLStr = fuelObj.pricePerLiter != null 
-                            ? '${fuelObj.pricePerLiter!.toStringAsFixed(2)} €/L' 
-                            : '0.00 €/L';
+                            ? '${units.formatCurrency(fuelObj.pricePerLiter!)}/${units.volumeUnit}' 
+                            : '${units.formatCurrency(0)}/${units.volumeUnit}';
                 return Card(
                   elevation: 2,
                   margin: const EdgeInsets.symmetric(vertical: 6),
@@ -185,13 +185,18 @@ class HomeScreenState extends State<HomeScreen> {
                     subtitle: Builder(
                       builder: (context) {
                         return Text(
-                          'Date: ${stop['date']} ${stop['distance'] != null ? '\nDistance: ${stop['distance']} km' : ''} ${stop['liters'] != null ? '• Liters: ${stop['liters']}' : ''}\n$consumptionStr • $priceLStr • ${localCostPerKm.toStringAsFixed(2)} €/km'
+                          'Date: ${stop['date']}'
+                          '${stop['distance'] != null ? '\nDistance: ${units.formatDistance(stop['distance'] as num)}' : ''}'
+                          '${stop['liters'] != null ? ' • ${units.formatVolume(stop['liters'] as num, decimals: 2)}' : ''}'
+                          '\n$consumptionStr • $priceLStr • ${units.formatCurrency(localCostPerKm)}/${units.distanceUnit}',
                         );
                       }
                     ),
                     isThreeLine: true, // Gives the text more room to breathe
                     trailing: Text(
-                      stop['totalPrice'] != null ? '€${stop['totalPrice'].toStringAsFixed(2)}\n$consumptionStr' : '-',
+                      stop['totalPrice'] != null
+                          ? '${units.formatCurrency(stop['totalPrice'] as num)}\n$consumptionStr'
+                          : '-',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
                     ).animate().shimmer(duration: 1000.ms, color: Colors.orange),
                   ),
@@ -233,7 +238,9 @@ class HomeScreenState extends State<HomeScreen> {
                     subtitle: Text('${stop['carName']} at ${stop['companyName']}\n${infoText}\nDate: ${stop['date']}'),
                     isThreeLine: true,
                     trailing: Text(
-                      stop['totalPrice'] != null ? '\n€${stop['totalPrice'].toStringAsFixed(2)}' : '-',
+                      stop['totalPrice'] != null
+                          ? '\n${units.formatCurrency(stop['totalPrice'] as num)}'
+                          : '-',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange),
                     ).animate().shimmer(duration: 1000.ms, color: Colors.blue),
                   ),

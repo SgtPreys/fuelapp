@@ -115,6 +115,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
+  Future<void> _confirmUnitChange(
+  BuildContext context,
+  VoidCallback applyChange,
+) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(AppLocalizations.of(context)!.changeunit),
+      content: Text(
+        AppLocalizations.of(context)!.changeunittext,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(AppLocalizations.of(context)!.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: Text(AppLocalizations.of(context)!.change),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed == true) {
+    HapticFeedback.mediumImpact();
+    applyChange();
+  }
+}
+
   @override
   Widget build(BuildContext context) {
     // 1. Get access to the provider
@@ -410,8 +440,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return DropdownMenuItem(value: symbol, child: Text(symbol));
               }).toList(),
               onChanged: (String? newValue) {
-                if (newValue != null) {
-                  unitsProvider.setCurrencySymbol(newValue);
+                if (newValue != null && newValue != unitsProvider.currencySymbol) {
+                  _confirmUnitChange(context, () => unitsProvider.setCurrencySymbol(newValue));
                 }
               },
             ),
@@ -426,8 +456,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return DropdownMenuItem(value: unit, child: Text(unit));
               }).toList(),
               onChanged: (String? newValue) {
-                if (newValue != null) {
-                  unitsProvider.setDistanceUnit(newValue);
+                if (newValue != null && newValue != unitsProvider.distanceUnit) {
+                  _confirmUnitChange(context, () => unitsProvider.setDistanceUnit(newValue));
                 }
               },
             ),
@@ -442,18 +472,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return DropdownMenuItem(value: unit, child: Text(unit));
               }).toList(),
               onChanged: (String? newValue) {
-                if (newValue != null) {
-                  unitsProvider.setVolumeUnit(newValue);
+                if (newValue != null && newValue != unitsProvider.volumeUnit) {
+                  _confirmUnitChange(context, () => unitsProvider.setVolumeUnit(newValue));
                 }
               },
             ),
           ),
           const Divider(),
           Text(AppLocalizations.of(context)!.system, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          //const Padding(
-          //  padding: EdgeInsets.all(16.0),
-          //  child: Text("SYSTEM", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          //),
+          
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('App Version'), // You can replace this with your localized string

@@ -15,6 +15,11 @@ class AppVersionInfo {
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
   AppVersionInfo(
+    version: '1.0.3+24',
+    title: 'Dynamic Currency, Distance & Volume Units',
+    description: '• Wired Currency, Distance, and Fuel Volume settings across Home, Manage Data, Statistics, and detail views so all screens update dynamically.\n• Added a confirmation warning when changing units in Settings to note that existing entries are not converted.\n• Filtered the By-Car pie chart to respect your active vehicle selection.',
+  ),
+  AppVersionInfo(
     version: '1.0.2+23',
     title: 'Running Cost Fix & Period Distance/Volume Averages',
     description: '• Fixed a bug where vehicle purchase and sale prices were counted twice in Total Running Cost and the Cost Breakdown chart.\n• Added localized Monthly and Yearly average distance and fuel consumption cards to the Statistics Overview.\n• (Provisional, not yet functional) Added Currency, Distance, and Fuel Volume preference selectors in Settings. (note: Changing the Distance Unit will not convert existing log entries, only new entries will use the selected unit.)',
