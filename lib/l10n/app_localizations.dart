@@ -908,12 +908,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @importcomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Import complete!'**
-  String get importcomplete;
-
   /// No description provided for @importincomplete.
   ///
   /// In en, this message translates to:
@@ -1279,6 +1273,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export complete!'**
   String get exportcomplete;
+
+  /// No description provided for @importcomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete!'**
+  String get importcomplete;
 
   /// No description provided for @exportfailed.
   ///

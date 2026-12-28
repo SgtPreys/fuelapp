@@ -56,7 +56,7 @@
   "contactperson": "Ansprechpartner",
   "emailaddress": "E-Mail-Adresse",
   "telephonenumber": "Telefonnummer",
-  "website": "Website",
+  "website": "Webseite",
   "updatecompany": "Unternehmensdaten Aktualisieren",
   "savecompany": "Unternehmen Speichern",
   "deletecompany": "Unternehmen Löschen",
@@ -133,7 +133,7 @@
   "confirmimport": "⚠️Dem Import Zustimmen",
   "confirmimporttext": "Sind Sie sicher, dass Sie die Datenbank importieren möchten? Dadurch werden vorhandene Daten überschrieben.\n\nStellen Sie sicher, dass Sie ein Backup erstellt haben, bevor Sie fortfahren.\n\nImportieren Sie nur JSON-Dateien, die aus dieser App exportiert wurden!",
   "cancel": "Abbrechen",
-  "importcomplete": "Import abgeschlossen! Wird neu geladen...",
+  
   "importincomplete": "Import fehlgeschlagen. Ungültiges Dateiformat.",
   "import": "Import",
   "exportdatabase": "Datenbank Exportieren",

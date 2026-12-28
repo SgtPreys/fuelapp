@@ -155,7 +155,7 @@
   "confirmimport": "⚠️Confirm Import",
   "confirmimporttext": "Are you sure you want to import the database? This will overwrite existing data.\n\nMake sure you have a backup before proceeding. \n\nOnly import JSON files that were exported from this app!",
   "cancel": "Cancel",
-  "importcomplete": "Import complete! Refreshing...",
+  
   "importincomplete": "Failed to import. Invalid file format.",
   "import": "Import",
   "exportdatabase": "Export Database",

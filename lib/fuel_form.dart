@@ -12,6 +12,8 @@ import 'car_form.dart';
 import 'station_form.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:provider/provider.dart';
+import 'providers/units_provider.dart';
 
 class FuelForm extends StatefulWidget {
   final FuelStop? existingFuelStop;
@@ -162,6 +164,7 @@ class _FuelFormState extends State<FuelForm> {
     );
   }
   Future<void> _performTextRecognition(String imagePath) async {
+  final units = Provider.of<UnitsProvider>(context);
   try {
     // 1. Tell the user we are scanning (optional but good for UX)
     if (mounted) {
@@ -195,7 +198,7 @@ class _FuelFormState extends State<FuelForm> {
         final text = line.text.toLowerCase();
 
         // --- HUNT FOR LITERS ---
-        if (text.contains('liter') || text.contains('ltr') || text.endsWith(' l')) {
+        if (text.contains('liter') || text.contains('ltr') || text.endsWith(' l') || text.endsWith('gal') || text.endsWith(units.volumeUnit.toLowerCase())) {
           final match = numberPattern.firstMatch(text);
           if (match != null) {
             // Replace comma with dot so Flutter can parse it as a double later
@@ -204,7 +207,7 @@ class _FuelFormState extends State<FuelForm> {
         }
 
         // --- HUNT FOR PRICE ---
-        if (text.contains('summe') || text.contains('total') || text.contains('eur') || text.contains('€')) {
+        if (text.contains('summe') || text.contains('total') || text.contains('eur') || text.contains('€') || text.contains('price') || text.contains('betrag') || text.contains('gesamt') || text.endsWith(units.currencySymbol.toLowerCase())) {
           final match = numberPattern.firstMatch(text);
           if (match != null) {
             foundPrice = match.group(0)!.replaceAll(',', '.');

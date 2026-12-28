@@ -161,7 +161,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get telephonenumber => 'Telefonnummer';
 
   @override
-  String get website => 'Website';
+  String get website => 'Webseite';
 
   @override
   String get updatecompany => 'Unternehmensdaten Aktualisieren';
@@ -425,9 +425,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
-  String get importcomplete => 'Import abgeschlossen!';
-
-  @override
   String get importincomplete =>
       'Import fehlgeschlagen. Ungültiges Dateiformat.';
 
@@ -615,6 +612,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportcomplete => 'Export abgeschlossen!';
+
+  @override
+  String get importcomplete => 'Import abgeschlossen!';
 
   @override
   String get exportfailed => 'Export fehlgeschlagen!';

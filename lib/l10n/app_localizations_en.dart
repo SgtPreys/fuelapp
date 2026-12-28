@@ -425,9 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get importcomplete => 'Import complete!';
-
-  @override
   String get importincomplete => 'Failed to import. Invalid file format.';
 
   @override
@@ -614,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportcomplete => 'Export complete!';
+
+  @override
+  String get importcomplete => 'Import complete!';
 
   @override
   String get exportfailed => 'Export failed!';

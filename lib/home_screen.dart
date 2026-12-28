@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'providers/units_provider.dart';
+import 'fuel_form.dart'; // NEW
+import 'models/fuel_stop.dart'; // NEW
+import 'maintenance_form.dart'; // NEW
+import 'models/maintenance_stop.dart'; // NEW
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -199,6 +203,16 @@ class HomeScreenState extends State<HomeScreen> {
                           : '-',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
                     ).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+                    onTap: () async {
+                              HapticFeedback.lightImpact(); // <-- NEW HAPTIC BUMP
+                              final selectedFuel = FuelStop.fromMap(stop);
+                              final result = await showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (context) => FuelForm(existingFuelStop: selectedFuel),
+                              );
+                              if (result == true) refreshData();
+                            },
                   ),
                 );
               },
@@ -243,6 +257,16 @@ class HomeScreenState extends State<HomeScreen> {
                           : '-',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.orange),
                     ).animate().shimmer(duration: 1000.ms, color: Colors.blue),
+                    onTap: () async {
+                              HapticFeedback.lightImpact(); // <-- NEW HAPTIC BUMP
+                              final selectedMaint = MaintenanceStop.fromMap(stop);
+                              final result = await showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (context) => MaintenanceForm(existingMaintenanceStop: selectedMaint),
+                              );
+                              if (result == true) refreshData();
+                            },
                   ),
                 );
               },

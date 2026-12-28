@@ -13,6 +13,8 @@ import 'car_form.dart';
 import 'company_form.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:provider/provider.dart';
+import 'providers/units_provider.dart';
 
 class MaintenanceForm extends StatefulWidget {
   final MaintenanceStop? existingMaintenanceStop;
@@ -164,6 +166,7 @@ class _MaintenanceFormState extends State<MaintenanceForm> {
     );
   }
   Future<void> _performTextRecognition(String imagePath) async {
+  final units = Provider.of<UnitsProvider>(context);
   try {
     // 1. Tell the user we are scanning (optional but good for UX)
     if (mounted) {
@@ -172,26 +175,7 @@ class _MaintenanceFormState extends State<MaintenanceForm> {
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.CENTER,
       );
-      // ScaffoldMessenger.of(context).showMaterialBanner(
-      //   MaterialBanner(
-      //     content: Text('Scanning receipt...'), actions: [
-      //       TextButton(
-      //         onPressed: () {
-      //           ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
-      //         },
-      //         child: Text('Dismiss'),
-      //       ),
-      //     ],
-      //     //animation: Duration(seconds: 2),
-      //     // behavior: SnackBarBehavior.floating,
-      //     // margin: EdgeInsets.only(
-      //     //   bottom: MediaQuery.of(context).size.height - 150, // Pushes it to the top
-      //     //   left: 15, // Nice padding on the sides
-      //     //   right: 15,
-          
-      //     // ),)
-      //   )
-      // );
+      
     }
 
     // 2. Prepare the image for ML Kit
@@ -216,7 +200,7 @@ class _MaintenanceFormState extends State<MaintenanceForm> {
         final text = line.text.toLowerCase();
 
         // --- HUNT FOR PRICE ---
-        if (text.contains('summe') || text.contains('total') || text.contains('eur') || text.contains('€')) {
+        if (text.contains('summe') || text.contains('total') || text.contains('eur') || text.contains('€') || text.contains('price') || text.contains('betrag') || text.contains('gesamt') || text.endsWith(units.currencySymbol.toLowerCase())) {
           final match = numberPattern.firstMatch(text);
           if (match != null) {
             // Replace comma with dot so Flutter can parse it as a double later
