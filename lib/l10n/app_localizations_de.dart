@@ -718,4 +718,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get avgservicecost => 'Durchschnittliche Wartungskosten';
+
+  @override
+  String get filteractive => 'Aktiv';
+
+  @override
+  String get filterall => 'Alle';
+
+  @override
+  String monthlyspendvs(String period) {
+    return 'Monatsausgaben ($period)';
+  }
+
+  @override
+  String daysago(int days) {
+    return 'vor $days Tagen';
+  }
+
+  @override
+  String get appversion => 'App-Version';
 }

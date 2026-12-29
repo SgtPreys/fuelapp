@@ -54,8 +54,8 @@ class _FuelAppState extends State<FuelApp> {
       locale: languageProvider.locale, // 3. Feeds the current locale to MaterialApp
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
+      theme: themeProvider.lightTheme,
+      darkTheme: themeProvider.darkTheme,
       themeMode: themeProvider.themeMode,
       home: const MainScreen(),
     );
@@ -204,25 +204,48 @@ class _MainScreenState extends State<MainScreen> {
   }
 
 // --- NEW: Helper widget for navigation icons with text ---
-  Widget _buildNavItem(IconData icon, String label, int index) {
+    Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = _selectedIndex == index;
-    final color = isSelected ? Colors.blue : Colors.grey;
-    
+    final colorScheme = Theme.of(context).colorScheme;
+    final activeColor = colorScheme.onPrimaryContainer;
+    final inactiveColor = colorScheme.onSurfaceVariant;
+
     return InkWell(
       onTap: () {
-        HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+        HapticFeedback.mediumImpact();
         setState(() => _selectedIndex = index);
       },
       borderRadius: BorderRadius.circular(50),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutBack,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? colorScheme.primaryContainer
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? activeColor : inactiveColor,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? colorScheme.primary : inactiveColor,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
           ],
         ),
       ),
@@ -231,6 +254,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     // Dynamic App Bar Title
     List<String> titles = [
       AppLocalizations.of(context)!.homeTitle, 
@@ -241,7 +265,15 @@ class _MainScreenState extends State<MainScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[_selectedIndex], style: TextStyle(fontWeight: FontWeight.bold,fontSize: 28,color: Colors.blue),).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+        title: Text(
+        titles[_selectedIndex],
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 26,
+          letterSpacing: -0.5,
+          color: colorScheme.primary,
+        ),
+      ).animate().shimmer(duration: 1000.ms, color: colorScheme.tertiary),
         centerTitle: true,
       ),
       
@@ -251,6 +283,9 @@ class _MainScreenState extends State<MainScreen> {
         icon: Icons.add,
         activeIcon: Icons.close,
         heroTag: 'fuel-app-speed-dial',
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         renderOverlay: false,
         spacing: 10,
         spaceBetweenChildren: 10,

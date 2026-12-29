@@ -476,19 +476,7 @@ void _updateUI() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // --- THE DRAG HANDLE ---
-            Center(
-              child: Container(
-                width: 40, // How wide the bar is
-                height: 5,  // How thick the bar is
-                margin: const EdgeInsets.only(bottom: 20), // Space between bar and your title
-                decoration: BoxDecoration(
-                  color: Colors.grey[400], // A subtle grey color
-                  borderRadius: BorderRadius.circular(10), // Rounds the edges perfectly
-                ),
-              ),
-            ),
-            const SizedBox(height: 20), // A little spacing
-            // NEW: The Visibility Switch
+            
             SwitchListTile(
               title: Text(AppLocalizations.of(context)!.showindropdowns), // You can replace with AppLocalizations if you want!
               subtitle: Text(AppLocalizations.of(context)!.keepstationvisible), // Optional: A brief description

@@ -717,4 +717,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avgservicecost => 'Average Service Cost';
+
+  @override
+  String get filteractive => 'Active';
+
+  @override
+  String get filterall => 'All';
+
+  @override
+  String monthlyspendvs(String period) {
+    return 'Monthly Spend ($period)';
+  }
+
+  @override
+  String daysago(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String get appversion => 'App Version';
 }

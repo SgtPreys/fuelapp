@@ -117,40 +117,101 @@ class ManageDataScreenState extends State<ManageDataScreen> {
       length: 5,
       child: Column(
         children: [
-          Padding(
+                    Padding(
             padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => _runSearch(value), // Triggers search on every keystroke
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.searcheverything,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty 
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        _searchController.clear();
-                        _runSearch(''); // Clear search and show all
-                      },
-                    ) 
-                  : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (value) => _runSearch(value),
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context)!.searcheverything,
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: Theme.of(context).colorScheme.primary,
+                    ).animate(
+                            onPlay: (controller) =>
+                                controller.repeat(reverse: true),
+                          )
+                          .shimmer(
+                            duration: 2500.ms,
+                            colors: const [
+                              Colors.blue,
+                              Colors.orange,
+                              Colors.blue,
+                              Colors.orange,
+                            ],
+                          ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              _searchController.clear();
+                              _runSearch('');
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: _searchQuery.isNotEmpty
+                          ? BorderSide.none
+                          : BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                              width: 2,
+                            ),
+                    ),
+                  ),
                 ),
-              ),
-            ).animate(onPlay: (controller) => controller.repeat(reverse: true)).shimmer(
-                duration: 3000.ms,
-                // Creates the blue and orange glowing sweep effect
-                colors: [Colors.blue, Colors.orange,Colors.blue, Colors.orange,Colors.blue, Colors.orange],)
+                if (_searchQuery.isNotEmpty)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: Colors.white, width: 2.5),
+                        ),
+                      )
+                          .animate(
+                            onPlay: (controller) =>
+                                controller.repeat(reverse: true),
+                          )
+                          .shimmer(
+                            duration: 2500.ms,
+                            colors: const [
+                              Colors.blue,
+                              Colors.orange,
+                              Colors.blue,
+                              Colors.orange,
+                            ],
+                          ),
+                    ),
+                  ),
+              ],
+            ),
           ),
+          
+
+
+
+
           
           TabBar(
             //isScrollable: true,
             //tabAlignment: TabAlignment.start,
-            labelColor: Colors.blue,
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.blue,
+            // labelColor: Colors.blue,
+            // unselectedLabelColor: Colors.grey,
+            // indicatorColor: Colors.blue,
             // --- NEW ORDER: Fuel, Maintenance, Stations, Companies, Cars ---
             tabs: [
               Tab(icon: Icon(Icons.ev_station, color: Colors.blue), text: AppLocalizations.of(context)!.fuel),

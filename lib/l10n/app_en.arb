@@ -271,7 +271,22 @@
   "avgcoststop": "Average Cost per Stop",
   "avglitersstop": "Average Volume Units per Stop",
   "avgdiststop": "Average Distance per Stop",
-  "avgservicecost": "Average Service Cost"
+  "avgservicecost": "Average Service Cost",
+  "filteractive": "Active",
+  "filterall": "All",
+  "monthlyspendvs": "Monthly Spend ({period})",
+  "@monthlyspendvs": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "daysago": "{days} days ago",
+  "@daysago": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "appversion": "App Version"
   
 
 }

@@ -1483,6 +1483,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average Service Cost'**
   String get avgservicecost;
+
+  /// No description provided for @filteractive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get filteractive;
+
+  /// No description provided for @filterall.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterall;
+
+  /// No description provided for @monthlyspendvs.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Spend ({period})'**
+  String monthlyspendvs(String period);
+
+  /// No description provided for @daysago.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String daysago(int days);
+
+  /// No description provided for @appversion.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get appversion;
 }
 
 class _AppLocalizationsDelegate

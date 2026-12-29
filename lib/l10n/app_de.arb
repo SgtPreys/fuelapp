@@ -253,6 +253,11 @@
   "avgcoststop": "Durchschnittliche Kosten pro Stop",
   "avglitersstop": "Durchschnittliche Volumeneinheiten pro Stop",
   "avgdiststop": "Durchschnittliche Distanz pro Stop",
-  "avgservicecost": "Durchschnittliche Wartungskosten"
+  "avgservicecost": "Durchschnittliche Wartungskosten",
+  "filteractive": "Aktiv",
+  "filterall": "Alle",
+  "monthlyspendvs": "Monatsausgaben ({period})",
+  "daysago": "vor {days} Tagen",
+  "appversion": "App-Version"
 
 }

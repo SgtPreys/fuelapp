@@ -158,26 +158,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16.0),
         children: [
           // --- App Info Section ---
-          Text(AppLocalizations.of(context)!.appinfo, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          const SizedBox(height: 10),
-          ListTile(
-            leading: Icon(Icons.person),
-            title: Text(AppLocalizations.of(context)!.createdby),
-            subtitle: Text("Henri R. Maertins"),
+                    // Example for App Info section (lines 165–183):
+          Text(
+            AppLocalizations.of(context)!.appinfo,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+          ).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.person),
+                  title: Text(AppLocalizations.of(context)!.createdby),
+                  subtitle: const Text("Henri R. Maertins"),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(AppLocalizations.of(context)!.howto),
+                  onTap: () { 
+                    HapticFeedback.mediumImpact();
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.guidefaqtext), backgroundColor: Colors.green)); },
+                ),
+              ],
+            ),
           ),
-          ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text(AppLocalizations.of(context)!.howto),
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.guidefaqtext), backgroundColor: Colors.green));
-            },
-            
-            
-          ),
+          const SizedBox(height: 20),
           
-          const SizedBox(height: 30),
-
+          
+          
           const Divider(),
 
           // --- DATABASE OPTIONS ---
@@ -483,7 +492,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: const Text('App Version'), // You can replace this with your localized string
+            title: Text(AppLocalizations.of(context)!.appversion), // You can replace this with your localized string
             trailing: const Icon(Icons.chevron_right), // Shows the user it's clickable
             subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version'),
             onTap: () {

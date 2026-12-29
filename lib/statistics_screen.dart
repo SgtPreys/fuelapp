@@ -568,9 +568,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           TabBar(
             //isScrollable: false,
             //tabAlignment: TabAlignment.start,
-            labelColor: Colors.blue,
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.blue,
+            // labelColor: Colors.blue,
+            // unselectedLabelColor: Colors.grey,
+            // indicatorColor: Colors.blue,
             tabs: [
               Tab(icon: const Icon(Icons.dashboard, color: Colors.blue), text: AppLocalizations.of(context)!.overview),
               Tab(icon: Icon(Icons.show_chart, color: Colors.green), text: AppLocalizations.of(context)!.charts),
@@ -902,8 +902,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final List<_PieSlice> slices = [];
     switch (_selectedPieMetric) {
       case PieMetric.costSplit:
-        if (_totalFuelCost > 0) slices.add(_PieSlice(l10n.fuel, _totalFuelCost, Colors.blue));
-        if (_totalMaintenanceCost > 0) slices.add(_PieSlice(l10n.maintenance, _totalMaintenanceCost, Colors.orange));
+        if (_totalFuelCost > 0) slices.add(_PieSlice(l10n.fuel, _totalFuelCost, const Color.fromRGBO(33, 150, 243, 1)));
+        if (_totalMaintenanceCost > 0) slices.add(_PieSlice(l10n.maintenance, _totalMaintenanceCost, const Color.fromRGBO(255, 152, 0, 1)));
         if (_totalCarSpend > 0) slices.add(_PieSlice(l10n.carspend, _totalCarSpend, Colors.pink));
       case PieMetric.byCar:
         for (int i = 0; i < _carStats.length; i++) {
@@ -934,7 +934,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final allTotal = allSlices.fold<double>(0.0, (sum, s) => sum + s.value);
     if (allSlices.isEmpty || allTotal <= 0) {
       return Card(
-        elevation: 2,
+        
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Center(
@@ -953,7 +953,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         visibleSlices.fold<double>(0.0, (sum, s) => sum + s.value);
 
     return Card(
-      elevation: 4,
+      
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -1069,7 +1069,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           isUp ? Icons.trending_up : Icons.trending_down,
           color: isUp ? Colors.red : Colors.green,
         ),
-        title: Text('Monthly Spend ($_momLabel)'),
+        title: Text(AppLocalizations.of(context)!.monthlyspendvs(_momLabel!)),
         trailing: Text(
           '${isUp ? '+' : ''}${_momChangePct!.toStringAsFixed(0)}%',
           style: TextStyle(fontWeight: FontWeight.bold, color: isUp ? Colors.red : Colors.green),
@@ -1103,7 +1103,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         dense: true,
         leading: const Icon(Icons.build_circle, color: Colors.orange),
         title: Text( AppLocalizations.of(context)!.lastmaintenance),
-        trailing: Text('$_daysSinceLastMaint days ago', style: const TextStyle(fontWeight: FontWeight.bold)),
+        trailing: Text(AppLocalizations.of(context)!.daysago(_daysSinceLastMaint!), style: const TextStyle(fontWeight: FontWeight.bold)),
       ));
     }
 
@@ -1114,7 +1114,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       children: [
         Text(AppLocalizations.of(context)!.highlights, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
         const SizedBox(height: 8),
-        Card(elevation: 2, child: Column(children: items)),
+        Card(child: Column(children: items)),
         const SizedBox(height: 24),
       ],
     );
@@ -1146,7 +1146,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
         const SizedBox(height: 10),
         Card(
-          elevation: 2,
+          
           child: Padding(
             padding: const EdgeInsets.all(12.0),
             child: Column(
@@ -1258,22 +1258,33 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: color, size: 28),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
             const SizedBox(height: 12),
-            Text(title, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           ],
         ),
       ),
-    ); // <-- NEW ANIMATION
+    );
   }
   
   Widget _buildCarFilterBar() {
@@ -1288,7 +1299,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('Active'),
+              label: Text(AppLocalizations.of(context)!.filteractive),
               selected: _selectedCarFilter == -1,
               onSelected: (_) {
                 _selectedCarFilter = -1;
@@ -1301,7 +1312,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('All'),
+              label: Text(AppLocalizations.of(context)!.filterall),
               selected: _selectedCarFilter == 0,
               onSelected: (_) {
                 _selectedCarFilter = 0;
@@ -1362,10 +1373,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           return SizedBox(
             width: 160,
             child: Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              
+              
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 onTap: () {
                   HapticFeedback.mediumImpact();
                   final double calcConsumption = dist > 0 ? (lit / dist) * 100 : 0.0;
@@ -1420,7 +1431,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Widget _buildChartCard(List<FlSpot> spots, List<String> bottomLabels, Color lineColor, String unit) {
   if (spots.isEmpty || spots.length < 2) {
     return Card(
-      elevation: 2,
+      
       child: Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(
@@ -1440,7 +1451,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   double labelInterval = spots.length > 20 ? (spots.length / 5).ceilToDouble() : 1.0;
 
   return Card(
-    elevation: 4,
+    
     child: Padding(
       padding: const EdgeInsets.only(top: 16.0, right: 16.0, left: 16.0, bottom: 8.0),
       child: SizedBox(
@@ -1528,7 +1539,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Widget _buildMiniChart(String title, List<FlSpot> spots, List<String> bottomLabels, Color color, String unit) {
   if (spots.isEmpty || spots.length < 2) {
     return Card(
-      elevation: 2,
+      
       child: Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(

@@ -18,9 +18,9 @@ class ChangelogScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = appChangelog[index];
           return Card(
-            elevation: 2,
+            
             margin: const EdgeInsets.only(bottom: 16.0),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -36,22 +36,25 @@ class ChangelogScreen extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'v${item.version}',
-                          style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'v${item.version}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
+                    ),
                     ],
                   ),
                   const Divider(height: 24),
                   Text(
                     item.description,
-                    style: const TextStyle(fontSize: 15, height: 1.5, color: Colors.blueGrey),
+                    style: TextStyle(fontSize: 15, height: 1.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),

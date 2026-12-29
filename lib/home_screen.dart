@@ -181,7 +181,7 @@ class HomeScreenState extends State<HomeScreen> {
                             ? '${units.formatCurrency(fuelObj.pricePerLiter!)}/${units.volumeUnit}' 
                             : '${units.formatCurrency(0)}/${units.volumeUnit}';
                 return Card(
-                  elevation: 2,
+                  
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
                     title: Text('${stop['carName']} at ${stop['stationName'] ?? AppLocalizations.of(context)!.unknownstation}'),
@@ -245,7 +245,7 @@ class HomeScreenState extends State<HomeScreen> {
                           ? AppLocalizations.of(context)!.noadditionalinfo 
                           : stop['additionalInfo'].toString();
                 return Card(
-                  elevation: 2,
+                  
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
                     title: Text('${stop['occurrence']}'),

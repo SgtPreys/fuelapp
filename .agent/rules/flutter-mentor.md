@@ -20,3 +20,4 @@ activation: always_on
 - Flutter (Widget lifecycle, State management with Provider)
 - SQLite (Schema design, raw SQL queries, Row-to-Object mapping)
 - JSON (Serialization, Deserialization, Data modeling)
+- Follow the Material 3 Expressive Guidlines https://design.google/library/expressive-material-design-google-research
