@@ -187,338 +187,391 @@ class _SettingsScreenState extends State<SettingsScreen> {
           
           
           
-          const Divider(),
+          //const Divider(),
 
           // --- DATABASE OPTIONS ---
-          Text(AppLocalizations.of(context)!.databasemanagement, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          Text(AppLocalizations.of(context)!.databasemanagement, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
           const SizedBox(height: 10),
-          ListTile(
-            leading: const Icon(Icons.file_download, color: Colors.blue),
-            title: Text(AppLocalizations.of(context)!.importdatabase),
-            onTap: () async {
-              
-              HapticFeedback.lightImpact(); // <-- NEW HAPTIC BUMP
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return AlertDialog(
-                    title: Text(AppLocalizations.of(context)!.confirmimport),
-                    content: Text(AppLocalizations.of(context)!.confirmimporttext),
-                    actions: [
-                      TextButton(
-                        onPressed: () async {
-                          HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                        },
-                        child: Text(AppLocalizations.of(context)!.cancel),
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          bool success = await DatabaseHelper.instance.importDatabaseFromJson();
-                          HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
-                          
-                          if (mounted) {
-                            if (success) {
-                              // ignore: use_build_context_synchronously
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(AppLocalizations.of(context)!.importcomplete),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                              Navigator.of(context).pop();
-                            } else {
-                              // ignore: use_build_context_synchronously
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(AppLocalizations.of(context)!.importincomplete),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                              Navigator.of(context).pop();
-                            }
-                          }
-                        },
-                        child: Text(AppLocalizations.of(context)!.import, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  );
-                },
-              );
-              
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.upload, color: Colors.green),
-            title: Text(AppLocalizations.of(context)!.exportdatabase),
-            onTap: () async {
-              HapticFeedback.mediumImpact();
-              final messenger = ScaffoldMessenger.of(context);
-              final l10n = AppLocalizations.of(context)!;
-
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.exportingdatabase)),
-              );
-
-              final bool? result = await _exportAsJson();
-
-              if (!mounted) return;
-              messenger.hideCurrentSnackBar();
-
-              if (result == true) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.exportcomplete),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              } else if (result == false) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.exportfailed),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-              // If result is null, the user cancelled the operation, so we do nothing.
-            },
-          ),
-          
           Card(
-            child: ExpansionTile(
-              leading: const Icon(Icons.delete_forever, color: Colors.red),
-              title: Text(AppLocalizations.of(context)!.deletedata),
-            children: [
-              ListTile(
-            leading: const Icon(Icons.delete_forever, color: Colors.red),
-            title: Text(AppLocalizations.of(context)!.deletealldata),
-            onTap: () {
-              HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-              // Confirmation dialog before deletion
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return AlertDialog(
-                    title: Text(AppLocalizations.of(context)!.confirmdeletion),
-                    content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                        },
-                        child: Text(AppLocalizations.of(context)!.cancel),
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                          await DatabaseHelper.instance.clearAllData();
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
-                        },
-                        child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.ev_station, color: Colors.red),
-            title: Text(AppLocalizations.of(context)!.deleteallfueldata),
-            onTap: () {
-              HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-              // Confirmation dialog before deletion
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return AlertDialog(
-                    title: Text(AppLocalizations.of(context)!.confirmdeletion),
-                    content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                        },
-                        child: Text(AppLocalizations.of(context)!.cancel),
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                          await DatabaseHelper.instance.clearAllDataFuelstops();
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
-                        },
-                        child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.build, color: Colors.red),
-            title: Text(AppLocalizations.of(context)!.deleteallmaintenancedata),
-            onTap: () {
-              HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-              // Confirmation dialog before deletion
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return AlertDialog(
-                    title: Text(AppLocalizations.of(context)!.confirmdeletion),
-                    content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                        },
-                        child: Text(AppLocalizations.of(context)!.cancel),
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
-                          Navigator.of(context).pop();
-                          await DatabaseHelper.instance.clearAllDataMaintenanceStops();
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
-                        },
-                        child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-            ],),),
-          
-          const Divider(),
-          Text(AppLocalizations.of(context)!.preferences, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
-          //const Padding(
-          //  padding: EdgeInsets.all(16.0),
-          //  //child: Text("PREFERENCES", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          //),
-          SwitchListTile(
-            title: Text(AppLocalizations.of(context)!.enabledarkmode),
-            secondary: const Icon(Icons.dark_mode),
-            value: isDarkMode,
-            onChanged: (bool value) {
-              // Tell the provider to flip the switch and save it!
-              themeProvider.toggleTheme(value);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.language),
-            // If you already added "settingsLanguage" to your app_en.arb, 
-            // you can use AppLocalizations.of(context)!.settingsLanguage here!
-            title: Text(AppLocalizations.of(context)!.languagesettings), 
-            trailing: DropdownButton<String>(
-              // We check the current locale to display the correct starting value
-              value: Localizations.localeOf(context).languageCode,
-              underline: const SizedBox(), // Removes the default messy line under the dropdown
-              items: [
-                DropdownMenuItem(
-                  value: 'en',
-                  child: Text(AppLocalizations.of(context)!.english),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.file_download, color: Colors.blue),
+                  title: Text(AppLocalizations.of(context)!.importdatabase),
+                  onTap: () async {
+                    
+                    HapticFeedback.lightImpact(); // <-- NEW HAPTIC BUMP
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text(AppLocalizations.of(context)!.confirmimport),
+                          content: Text(AppLocalizations.of(context)!.confirmimporttext),
+                          actions: [
+                            TextButton(
+                              onPressed: () async {
+                                HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                              },
+                              child: Text(AppLocalizations.of(context)!.cancel),
+                            ),
+                            ElevatedButton(
+                              onPressed: () async {
+                                bool success = await DatabaseHelper.instance.importDatabaseFromJson();
+                                HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
+                                
+                                if (mounted) {
+                                  if (success) {
+                                    // ignore: use_build_context_synchronously
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(AppLocalizations.of(context)!.importcomplete),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    // ignore: use_build_context_synchronously
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(AppLocalizations.of(context)!.importincomplete),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                    Navigator.of(context).pop();
+                                  }
+                                }
+                              },
+                              child: Text(AppLocalizations.of(context)!.import, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                    
+                  },
                 ),
-                DropdownMenuItem(
-                  value: 'de',
-                  child: Text(AppLocalizations.of(context)!.german),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.upload, color: Colors.green),
+                  title: Text(AppLocalizations.of(context)!.exportdatabase),
+                  onTap: () async {
+                    HapticFeedback.mediumImpact();
+                    final messenger = ScaffoldMessenger.of(context);
+                    final l10n = AppLocalizations.of(context)!;
+
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.exportingdatabase)),
+                    );
+
+                    final bool? result = await _exportAsJson();
+
+                    if (!mounted) return;
+                    messenger.hideCurrentSnackBar();
+
+                    if (result == true) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.exportcomplete),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    } else if (result == false) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.exportfailed),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                    // If result is null, the user cancelled the operation, so we do nothing.
+                  },
+                ),
+                const Divider(height: 1),
+                
+
+
+
+
+
+              ],
+            ),
+          ),
+          Card(
+                  child: ExpansionTile(
+                    leading: const Icon(Icons.delete_forever, color: Colors.red),
+                    title: Text(AppLocalizations.of(context)!.deletedata),
+                  children: [
+                    ListTile(
+                  leading: const Icon(Icons.delete_forever, color: Colors.red),
+                  title: Text(AppLocalizations.of(context)!.deletealldata),
+                  onTap: () {
+                    HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                    // Confirmation dialog before deletion
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text(AppLocalizations.of(context)!.confirmdeletion),
+                          content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                              },
+                              child: Text(AppLocalizations.of(context)!.cancel),
+                            ),
+                            ElevatedButton(
+                              onPressed: () async {
+                                HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                                await DatabaseHelper.instance.clearAllData();
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
+                              },
+                              child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.ev_station, color: Colors.red),
+                  title: Text(AppLocalizations.of(context)!.deleteallfueldata),
+                  onTap: () {
+                    HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                    // Confirmation dialog before deletion
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text(AppLocalizations.of(context)!.confirmdeletion),
+                          content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                              },
+                              child: Text(AppLocalizations.of(context)!.cancel),
+                            ),
+                            ElevatedButton(
+                              onPressed: () async {
+                                HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                                await DatabaseHelper.instance.clearAllDataFuelstops();
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
+                              },
+                              child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.build, color: Colors.red),
+                  title: Text(AppLocalizations.of(context)!.deleteallmaintenancedata),
+                  onTap: () {
+                    HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                    // Confirmation dialog before deletion
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text(AppLocalizations.of(context)!.confirmdeletion),
+                          content: Text(AppLocalizations.of(context)!.confirmdeletiontext),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                              },
+                              child: Text(AppLocalizations.of(context)!.cancel),
+                            ),
+                            ElevatedButton(
+                              onPressed: () async {
+                                HapticFeedback.heavyImpact(); // <-- NEW HAPTIC BUMP
+                                Navigator.of(context).pop();
+                                await DatabaseHelper.instance.clearAllDataMaintenanceStops();
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.databasecleared), backgroundColor: Colors.red));
+                              },
+                              child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+          ],),),
+          
+          
+          //const Divider(),
+          
+          const SizedBox(height: 20),
+          Text(AppLocalizations.of(context)!.preferences, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          const SizedBox(height: 10),
+          Card(
+            child:
+              Column(children: [
+                SwitchListTile(
+                  title: Text(AppLocalizations.of(context)!.enabledarkmode),
+                  secondary: const Icon(Icons.dark_mode),
+                  value: isDarkMode,
+                  onChanged: (bool value) {
+                    // Tell the provider to flip the switch and save it!
+                    themeProvider.toggleTheme(value);
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  // If you already added "settingsLanguage" to your app_en.arb, 
+                  // you can use AppLocalizations.of(context)!.settingsLanguage here!
+                  title: Text(AppLocalizations.of(context)!.languagesettings), 
+                  trailing: DropdownButton<String>(
+                    // We check the current locale to display the correct starting value
+                    value: Localizations.localeOf(context).languageCode,
+                    underline: const SizedBox(), // Removes the default messy line under the dropdown
+                    items: [
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text(AppLocalizations.of(context)!.english),
+                      ),
+                      DropdownMenuItem(
+                        value: 'de',
+                        child: Text(AppLocalizations.of(context)!.german),
+                      ),
+                    ],
+                    onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      // Talk to the provider directly
+                      Provider.of<LanguageProvider>(context, listen: false)
+                          .setLocale(Locale(newValue));
+                    }
+                    }
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(AppLocalizations.of(context)!.currencyunit),
+                  trailing: DropdownButton<String>(
+                    value: unitsProvider.currencySymbol,
+                    underline: const SizedBox(),
+                    items: UnitsProvider.supportedCurrencies.map((symbol) {
+                      return DropdownMenuItem(value: symbol, child: Text(symbol));
+                    }).toList(),
+                    onChanged: (String? newValue) {
+                      if (newValue != null && newValue != unitsProvider.currencySymbol) {
+                        _confirmUnitChange(context, () => unitsProvider.setCurrencySymbol(newValue));
+                      }
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.straighten),
+                  title: Text(AppLocalizations.of(context)!.distanceunit),
+                  trailing: DropdownButton<String>(
+                    value: unitsProvider.distanceUnit,
+                    underline: const SizedBox(),
+                    items: UnitsProvider.supportedDistances.map((unit) {
+                      return DropdownMenuItem(value: unit, child: Text(unit));
+                    }).toList(),
+                    onChanged: (String? newValue) {
+                      if (newValue != null && newValue != unitsProvider.distanceUnit) {
+                        _confirmUnitChange(context, () => unitsProvider.setDistanceUnit(newValue));
+                      }
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.water_drop_outlined),
+                  title: Text(AppLocalizations.of(context)!.fuelvolumeunit),
+                  trailing: DropdownButton<String>(
+                    value: unitsProvider.volumeUnit,
+                    underline: const SizedBox(),
+                    items: UnitsProvider.supportedVolumes.map((unit) {
+                      return DropdownMenuItem(value: unit, child: Text(unit));
+                    }).toList(),
+                    onChanged: (String? newValue) {
+                      if (newValue != null && newValue != unitsProvider.volumeUnit) {
+                        _confirmUnitChange(context, () => unitsProvider.setVolumeUnit(newValue));
+                      }
+                    },
+                  ),
                 ),
               ],
-              onChanged: (String? newValue) {
-              if (newValue != null) {
-                // Talk to the provider directly
-                Provider.of<LanguageProvider>(context, listen: false)
-                    .setLocale(Locale(newValue));
-              }
-              }
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.payments_outlined),
-            title: Text(AppLocalizations.of(context)!.currencyunit),
-            trailing: DropdownButton<String>(
-              value: unitsProvider.currencySymbol,
-              underline: const SizedBox(),
-              items: UnitsProvider.supportedCurrencies.map((symbol) {
-                return DropdownMenuItem(value: symbol, child: Text(symbol));
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null && newValue != unitsProvider.currencySymbol) {
-                  _confirmUnitChange(context, () => unitsProvider.setCurrencySymbol(newValue));
-                }
-              },
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.straighten),
-            title: Text(AppLocalizations.of(context)!.distanceunit),
-            trailing: DropdownButton<String>(
-              value: unitsProvider.distanceUnit,
-              underline: const SizedBox(),
-              items: UnitsProvider.supportedDistances.map((unit) {
-                return DropdownMenuItem(value: unit, child: Text(unit));
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null && newValue != unitsProvider.distanceUnit) {
-                  _confirmUnitChange(context, () => unitsProvider.setDistanceUnit(newValue));
-                }
-              },
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.water_drop_outlined),
-            title: Text(AppLocalizations.of(context)!.fuelvolumeunit),
-            trailing: DropdownButton<String>(
-              value: unitsProvider.volumeUnit,
-              underline: const SizedBox(),
-              items: UnitsProvider.supportedVolumes.map((unit) {
-                return DropdownMenuItem(value: unit, child: Text(unit));
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null && newValue != unitsProvider.volumeUnit) {
-                  _confirmUnitChange(context, () => unitsProvider.setVolumeUnit(newValue));
-                }
-              },
-            ),
-          ),
-          const Divider(),
-          Text(AppLocalizations.of(context)!.system, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
           
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(AppLocalizations.of(context)!.appversion), // You can replace this with your localized string
-            trailing: const Icon(Icons.chevron_right), // Shows the user it's clickable
-            subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version'),
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ChangelogScreen()),
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.email),
-            title: Text(AppLocalizations.of(context)!.sendfeedback),
-            onTap: () { 
-              HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
-              _sendFeedback(); },
-          ),
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet),
-            title: Text(AppLocalizations.of(context)!.senddonation),
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.senddonationtext), backgroundColor: Colors.green));
-            },
+          
+          
+          
+          
+          //const Divider(),
+          const SizedBox(height: 20),
+          Text(AppLocalizations.of(context)!.system, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)).animate().shimmer(duration: 1000.ms, color: Colors.orange),
+          const SizedBox(height: 10),
+          Card(
+            child: 
+              Column(
+                children: [
+                  
+                  
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(AppLocalizations.of(context)!.appversion), // You can replace this with your localized string
+                    trailing: const Icon(Icons.chevron_right), // Shows the user it's clickable
+                    subtitle: Text(_version.isEmpty ? 'Loading...' : 'v$_version'),
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const ChangelogScreen()),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  // ListTile(
+                  //   leading: const Icon(Icons.email),
+                  //   title: Text(AppLocalizations.of(context)!.sendfeedback),
+                  //   onTap: () { 
+                  //     HapticFeedback.mediumImpact(); // <-- NEW HAPTIC BUMP
+                  //     _sendFeedback(); },
+                  // ),
+                  // const Divider(height: 1),
+                  // ListTile(
+                  //   leading: const Icon(Icons.account_balance_wallet),
+                  //   title: Text(AppLocalizations.of(context)!.senddonation),
+                  //   onTap: () {
+                  //     HapticFeedback.mediumImpact();
+                  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.senddonationtext), backgroundColor: Colors.green));
+                  //   },
+                  // ),
+                  
 
+
+
+
+
+
+                ],
+           ),
           ),
+          const SizedBox(height: 20),
+          
+          
+          
+          
           
         ],
       ),
