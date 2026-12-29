@@ -564,7 +564,7 @@ class _FuelFormState extends State<FuelForm> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: FilledButton.tonalIcon(
                     onPressed: _showImagePickerOptions,
                     icon: const Icon(Icons.camera_alt),
                     label: Text(_imagePath == null ? AppLocalizations.of(context)!.addphotoscan : AppLocalizations.of(context)!.changephotoscan),
@@ -627,7 +627,7 @@ class _FuelFormState extends State<FuelForm> {
             // --- UPDATED DATE & TIME PICKER FIELD ---
 
             Center(
-              child: ElevatedButton(
+              child: FilledButton(
                 onPressed: () {
                   // Trigger a satisfying physical tap sensation
                   HapticFeedback.mediumImpact();

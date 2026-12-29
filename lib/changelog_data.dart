@@ -15,6 +15,11 @@ class AppVersionInfo {
 // Add your newest updates at the top of this list!
 const List<AppVersionInfo> appChangelog = [
   AppVersionInfo(
+    version: '1.0.4+25',
+    title: 'Material 3 Expressive Redesign & Quick UX Upgrades',
+    description: '• Refreshed the entire app with a Material 3 Expressive blue & orange theme, softer rounded cards, tonal icon badges, grouped Settings sections, and an animated bottom navigation pill.\n• Added tap-to-edit on Home screen Fuel and Maintenance cards so you can quickly fix entries right from the dashboard.\n• Upgraded the Manage Data search bar with a clean border-only shimmer while typing, and improved Dark Mode contrast across cards and detail views.\n• Completed German translations for remaining Statistics and Settings labels.',
+  ),
+  AppVersionInfo(
     version: '1.0.3+24',
     title: 'Dynamic Currency, Distance & Volume Units',
     description: '• Wired Currency, Distance, and Fuel Volume settings across Home, Manage Data, Statistics, and detail views so all screens update dynamically.\n• Added a confirmation warning when changing units in Settings to note that existing entries are not converted.\n• Filtered the By-Car pie chart to respect your active vehicle selection.',

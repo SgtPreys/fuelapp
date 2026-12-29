@@ -72,6 +72,12 @@ class ThemeProvider with ChangeNotifier {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        ),
+      ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         selectedColor: colorScheme.secondaryContainer,

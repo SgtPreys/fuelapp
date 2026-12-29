@@ -126,6 +126,16 @@ class HomeScreenState extends State<HomeScreen> {
       }
     }
   }
+  Widget _buildLeadingBadge(IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, color: color),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +165,7 @@ class HomeScreenState extends State<HomeScreen> {
           if (_recentFuel.isEmpty) 
             Padding(
               padding: EdgeInsets.all(16.0),
-              child: Text(AppLocalizations.of(context)!.nofuelstopsyet, style: TextStyle(color: Colors.grey)),
+              child: Text(AppLocalizations.of(context)!.nofuelstopsyet, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             )
           else 
             ListView.builder(
@@ -184,6 +194,7 @@ class HomeScreenState extends State<HomeScreen> {
                   
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
+                    
                     title: Text('${stop['carName']} at ${stop['stationName'] ?? AppLocalizations.of(context)!.unknownstation}'),
                     // NEW: Multi-line subtitle using our calculations
                     subtitle: Builder(
@@ -232,7 +243,7 @@ class HomeScreenState extends State<HomeScreen> {
           if (_recentMaintenance.isEmpty)
             Padding(
               padding: EdgeInsets.all(16.0),
-              child: Text(AppLocalizations.of(context)!.nomaintenanceyet, style: TextStyle(color: Colors.grey)),
+              child: Text(AppLocalizations.of(context)!.nomaintenanceyet, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             )
           else
             ListView.builder(
@@ -248,6 +259,7 @@ class HomeScreenState extends State<HomeScreen> {
                   
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
+                    
                     title: Text('${stop['occurrence']}'),
                     subtitle: Text('${stop['carName']} at ${stop['companyName']}\n${infoText}\nDate: ${stop['date']}'),
                     isThreeLine: true,

@@ -61,9 +61,9 @@ class StatisticsAvgCard extends StatelessWidget {
           // --- ROW 1: Financials ---
           Row(
             children: [
-              Expanded(child: _buildGridItem(Icons.local_gas_station, AppLocalizations.of(context)!.fuel ?? 'Fuel', units.formatCurrency(avgFuelSpend), Colors.blue)),
+              Expanded(child: _buildGridItem(context, Icons.local_gas_station, AppLocalizations.of(context)!.fuel ?? 'Fuel', units.formatCurrency(avgFuelSpend), Colors.blue)),
               const SizedBox(width: 16),
-              Expanded(child: _buildGridItem(Icons.build, AppLocalizations.of(context)!.maintenance ?? 'Maint.', units.formatCurrency(avgMaintSpend), Colors.orange)),
+              Expanded(child: _buildGridItem(context, Icons.build, AppLocalizations.of(context)!.maintenance ?? 'Maint.', units.formatCurrency(avgMaintSpend), Colors.orange)),
             ],
           ),
           const SizedBox(height: 16),
@@ -73,9 +73,11 @@ class StatisticsAvgCard extends StatelessWidget {
           // --- ROW 2: Usage ---
           Row(
             children: [
-              Expanded(child: _buildGridItem(Icons.water_drop, AppLocalizations.of(context)!.consumed, units.formatVolume(avgLiters, decimals: 1), Colors.lightBlue)),
+              Expanded(child: _buildGridItem(context, Icons.route, AppLocalizations.of(context)!.distance, units.formatDistance(avgDistance, decimals: 0), Colors.indigo)),
               const SizedBox(width: 16),
-              Expanded(child: _buildGridItem(Icons.route, AppLocalizations.of(context)!.distance, units.formatDistance(avgDistance, decimals: 0), Colors.indigo)),
+              Expanded(child: _buildGridItem(context, Icons.water_drop, AppLocalizations.of(context)!.consumed, units.formatVolume(avgLiters, decimals: 1), Colors.lightBlue)),
+              
+              
               
               
             ],
@@ -85,11 +87,9 @@ class StatisticsAvgCard extends StatelessWidget {
           // --- ROW 3: Efficiency ---
           Row(
             children: [
-              Expanded(child: _buildGridItem(Icons.local_drink, AppLocalizations.of(context)!.priceperliter, units.formatCurrency(avgPricePerLiter), Colors.lightBlue)),
-              //Expanded(child: _buildGridItem(Icons.local_drink, AppLocalizations.of(context)!.fuelvalue, '${avgLitersPerEuro.toStringAsFixed(2)} L/€', Colors.lightBlue)),
+              Expanded(child: _buildGridItem(context, Icons.speed, AppLocalizations.of(context)!.efficiency, '${avgConsumption.toStringAsFixed(2)} ${units.consumptionUnit}', Colors.green)),
               const SizedBox(width: 16),
-              Expanded(child: _buildGridItem(Icons.speed, AppLocalizations.of(context)!.efficiency, '${avgConsumption.toStringAsFixed(2)} ${units.consumptionUnit}', Colors.green)),
-              //const SizedBox(width: 8),
+              Expanded(child: _buildGridItem(context, Icons.local_drink, AppLocalizations.of(context)!.priceperliter, units.formatCurrency(avgPricePerLiter), Colors.lightBlue)),
               
               
             ],
@@ -100,9 +100,9 @@ class StatisticsAvgCard extends StatelessWidget {
           // --- ROW 2: Vehicle Capital (Purchases & Sales) ---
           Row(
             children: [
-              Expanded(child: _buildGridItem(Icons.directions_car, AppLocalizations.of(context)!.carspend ?? 'Car Spend', units.formatCurrency(avgCarSpend), Colors.pink)),
+              Expanded(child: _buildGridItem(context, Icons.directions_car, AppLocalizations.of(context)!.carspend ?? 'Car Spend', units.formatCurrency(avgCarSpend), Colors.pink)),
               const SizedBox(width: 16),
-              Expanded(child: _buildGridItem(Icons.payments, AppLocalizations.of(context)!.carincome ?? 'Car Income', units.formatCurrency(avgCarIncome), Colors.lightGreen)),
+              Expanded(child: _buildGridItem(context, Icons.payments, AppLocalizations.of(context)!.carincome ?? 'Car Income', units.formatCurrency(avgCarIncome), Colors.lightGreen)),
             ],
           ),
           const SizedBox(height: 12),
@@ -113,9 +113,9 @@ class StatisticsAvgCard extends StatelessWidget {
           // --- ROW 4: Totals & Value ---
           Row(
             children: [
-              Expanded(child: _buildGridItem(Icons.functions, AppLocalizations.of(context)!.totalcosts ?? 'Total', units.formatCurrency(totalAvgSpend), Colors.redAccent)),
+              Expanded(child: _buildGridItem(context, Icons.functions, AppLocalizations.of(context)!.totalcosts ?? 'Total', units.formatCurrency(totalAvgSpend), Colors.redAccent)),
               const SizedBox(width: 16),
-              Expanded(child: _buildGridItem(Icons.payments_outlined, AppLocalizations.of(context)!.costperkm ?? '${units.formatCurrency(avgCostPerKm)}/${units.distanceUnit}', units.formatCurrency(avgCostPerKm), Colors.brown)),
+              Expanded(child: _buildGridItem(context, Icons.payments_outlined, AppLocalizations.of(context)!.costperkm ?? '${units.formatCurrency(avgCostPerKm)}/${units.distanceUnit}', units.formatCurrency(avgCostPerKm), Colors.brown)),
               
               
             ],
@@ -127,12 +127,12 @@ class StatisticsAvgCard extends StatelessWidget {
   }
 
   // Updated helper widget for a compact, vertical grid-style layout
-  Widget _buildGridItem(IconData icon, String label, String value, Color color) {
+  Widget _buildGridItem(BuildContext context, IconData icon, String label, String value, Color color) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
@@ -145,7 +145,7 @@ class StatisticsAvgCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700], fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
