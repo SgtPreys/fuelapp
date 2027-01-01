@@ -72,6 +72,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   // 0: Home, 1: Stats, 2: Manage Data, 3: Settings
   int _selectedIndex = 0;
+  int _shimmerCount = 0;
   final GlobalKey<ManageDataScreenState> _manageDataKey = GlobalKey();
   final GlobalKey<HomeScreenState> _homeKey = GlobalKey();
 
@@ -204,7 +205,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
 // --- NEW: Helper widget for navigation icons with text ---
-    Widget _buildNavItem(IconData icon, String label, int index) {
+  Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = _selectedIndex == index;
     final colorScheme = Theme.of(context).colorScheme;
     final activeColor = colorScheme.onPrimaryContainer;
@@ -213,9 +214,16 @@ class _MainScreenState extends State<MainScreen> {
     return InkWell(
       onTap: () {
         HapticFeedback.mediumImpact();
-        setState(() => _selectedIndex = index);
+        setState(() {
+          _selectedIndex = index;
+          _shimmerCount++; // Forces the shimmer to replay on the tapped item
+        });
       },
       borderRadius: BorderRadius.circular(50),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
         child: Column(
@@ -223,8 +231,8 @@ class _MainScreenState extends State<MainScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutBack,
+              duration: const Duration(milliseconds: 450),
+              curve: Curves.easeInOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
               decoration: BoxDecoration(
                 color: isSelected
@@ -235,7 +243,15 @@ class _MainScreenState extends State<MainScreen> {
               child: Icon(
                 icon,
                 color: isSelected ? activeColor : inactiveColor,
-              ),
+              )
+                  .animate(
+                    key: ValueKey('nav_shimmer_${index}_${isSelected ? _shimmerCount : 0}'),
+                    autoPlay: isSelected && _shimmerCount > 0,
+                  )
+                  .shimmer(
+                    duration: 700.ms,
+                    color: colorScheme.tertiary,
+                  ),
             ),
             const SizedBox(height: 2),
             Text(
